@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Co-Working Overlay</title>
+    <style>
+        :root {
+            --bg-card: rgba(30, 27, 24, 0.85);
+            --accent: #f4a261;
+            --text-main: #f8f9fa;
+            --text-muted: #adb5bd;
+            --border-radius: 12px;
+        }
+
+        body.theme-cyberpunk {
+            --bg-card: rgba(13, 2, 33, 0.88);
+            --accent: #00f5d4;
+            --text-main: #ffffff;
+            --text-muted: #ff007f;
+        }
+
+        body.theme-minimal {
+            --bg-card: rgba(15, 15, 15, 0.75);
+            --accent: #ffffff;
+            --text-main: #f1f1f1;
+            --text-muted: #888888;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: transparent;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-main);
+            width: 380px;
+            padding: 12px;
+            overflow: hidden;
+        }
+
+        /* Stream Pomodoro Header */
+        .pomo-card {
+            background: var(--bg-card);
+            border-left: 5px solid var(--accent);
+            border-radius: var(--border-radius);
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .pomo-mode {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+        }
+
+        .pomo-clock {
+            font-size: 26px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Task List Container */
+        .task-container {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 12px 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            max-height: 520px;
+            overflow: hidden;
+        }
+
+        .task-header {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .task-item {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 15px;
+            line-height: 1.35;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 2px;
+        }
+
+        .username {
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 1px 6px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--text-main);
+        }
+
+        .task-text.done {
+            text-decoration: line-through;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+
+<body class="theme-cozy">
+
+    <div class="pomo-card">
+        <div>
+            <div class="pomo-mode" id="pomo-mode">FOCUS SESSION</div>
+            <div style="font-size: 11px; color: var(--text-muted);">!task &lt;text&gt; | !done</div>
+        </div>
+        <div class="pomo-clock" id="pomo-clock">25:00</div>
+    </div>
+
+    <div class="task-container">
+        <div class="task-header">
+            <span>Co-Working Tasks</span>
+            <span id="task-count">0 active</span>
+        </div>
+        <div id="task-list"></div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        let latestUsers = {};
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updatePomoUI(pomo) {
+            document.getElementById('pomo-mode').textContent =
+                pomo.mode === 'work' ? '🍅 FOCUS SESSION' : '☕ BREAK TIME';
+            document.getElementById('pomo-clock').textContent = formatTime(pomo.remainingSeconds);
+        }
+
+        function renderTasks() {
+            const list = document.getElementById('task-list');
+            list.innerHTML = '';
+            const entries = Object.entries(latestUsers).filter(([_, u]) => u.active);
+            document.getElementById('task-count').textContent = `${entries.length} active`;
+
+            const now = Date.now();
+            for (const [user, data] of entries) {
+                const backlogBadge = data.backlog.length > 0
+                    ? `<span class="badge">+${data.backlog.length} queued</span>` : '';
+                const projectBadge = data.project
+                    ? `<span class="badge">${data.project}</span>` : '';
+
+                let userTimerBadge = '';
+                if (data.pomoEnd && data.pomoEnd > now) {
+                    const remSec = Math.ceil((data.pomoEnd - now) / 1000);
+                    userTimerBadge = `<span class="badge">⏳ ${formatTime(remSec)}</span>`;
+                }
+
+                list.innerHTML += `
+          <div class="task-item">
+            <div class="user-row">
+              <span class="username">${user}</span>
+              ${projectBadge}
+              ${backlogBadge}
+              ${userTimerBadge}
+            </div>
+            <div class="task-text ${data.active.done ? 'done' : ''}">
+              ${data.active.text}
+            </div>
+          </div>
+        `;
+            }
+        }
+
+        socket.on('state_update', ({users, streamPomo, currentTheme}) => {
+            latestUsers = users;
+            document.body.className = `theme-${currentTheme}`;
+            updatePomoUI(streamPomo);
+            renderTasks();
+        });
+
+        socket.on('pomo_tick', (streamPomo) => {
+            updatePomoUI(streamPomo);
+            renderTasks(); // Updates personal countdown clocks smoothly
+        });
+    </script>
+</body>
+
+</html>

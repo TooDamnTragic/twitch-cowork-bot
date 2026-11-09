@@ -1,0 +1,17 @@
+{
+    "name": "twitch-cowork-bot",
+    "version": "1.0.0",
+    "description": "Self-hosted Super Sweet Bot alternative for Twitch & OBS",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js"
+    },
+    "dependencies": {
+        "express": "^4.19.2",
+        "socket.io": "^4.7.5",
+        "tmi.js": "^1.8.5"
+    },
+    "engines": {
+        "node": ">=18.0.0"
+    }
+}
