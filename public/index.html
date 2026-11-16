@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8" />
     <title>Co-Working Overlay</title>
-    <!-- Load Google Fonts for all 4 themes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -12,7 +11,7 @@
         rel="stylesheet">
 
     <style>
-        /* 1. COZY THEME (Warm Latte & Rounded Quicksand Font) */
+        /* 1. COZY THEME */
         body.theme-cozy {
             --font-family: 'Quicksand', sans-serif;
             --bg-card: rgba(43, 33, 27, 0.90);
@@ -26,7 +25,7 @@
             --text-glow: none;
         }
 
-        /* 2. CYBERPUNK THEME (Neon Sci-Fi & Orbitron Font) */
+        /* 2. CYBERPUNK THEME */
         body.theme-cyberpunk {
             --font-family: 'Orbitron', sans-serif;
             --bg-card: rgba(10, 4, 26, 0.92);
@@ -40,7 +39,7 @@
             --text-glow: 0 0 8px rgba(0, 245, 212, 0.7);
         }
 
-        /* 3. MINIMAL THEME (Sleek Frosted Glass & Plus Jakarta Sans Font) */
+        /* 3. MINIMAL THEME */
         body.theme-minimal {
             --font-family: 'Plus Jakarta Sans', sans-serif;
             --bg-card: rgba(18, 18, 20, 0.82);
@@ -54,7 +53,7 @@
             --text-glow: none;
         }
 
-        /* 4. RETRO ARCADE THEME (8-Bit Pixel VT323 Font & CRT Vibe) */
+        /* 4. RETRO ARCADE THEME */
         body.theme-retro {
             --font-family: 'VT323', monospace;
             --bg-card: rgba(0, 18, 10, 0.94);
@@ -132,7 +131,6 @@
             border-radius: var(--border-radius);
             padding: 12px 16px;
             box-shadow: var(--card-shadow);
-            max-height: 540px;
             overflow: hidden;
         }
 
@@ -142,11 +140,60 @@
             text-transform: uppercase;
             letter-spacing: 1px;
             color: var(--text-muted);
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             display: flex;
             justify-content: space-between;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             padding-bottom: 6px;
+        }
+
+        /* Pinned Broadcaster Section (Stays Static at Top) */
+        .pinned-broadcaster {
+            background: rgba(255, 255, 255, 0.06);
+            border-left: 3px solid var(--accent);
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-bottom: 8px;
+        }
+
+        .pinned-broadcaster:empty {
+            display: none;
+        }
+
+        .pinned-broadcaster .task-item {
+            padding: 0;
+            border-bottom: none;
+        }
+
+        /* Viewer Scrolling Window (~4-5 items tall) */
+        .viewer-scroll-viewport {
+            max-height: 290px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .viewer-scroll-viewport.is-scrolling {
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%);
+        }
+
+        .scroll-track {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .viewer-scroll-viewport.is-scrolling .scroll-track {
+            animation: verticalTicker var(--scroll-duration, 20s) linear infinite;
+        }
+
+        @keyframes verticalTicker {
+            0% {
+                transform: translateY(0);
+            }
+
+            100% {
+                transform: translateY(-50%);
+            }
         }
 
         .task-item {
@@ -156,7 +203,7 @@
             line-height: 1.4;
         }
 
-        .task-item:last-child {
+        .viewer-scroll-viewport:not(.is-scrolling) .task-item:last-child {
             border-bottom: none;
         }
 
@@ -183,9 +230,16 @@
             color: var(--text-main);
         }
 
+        .badge-host {
+            background: var(--accent);
+            color: #111;
+            font-weight: 800;
+        }
+
         .badge-timer {
             background: rgba(255, 255, 255, 0.18);
             border: 1px solid var(--accent);
+            font-variant-numeric: tabular-nums;
         }
 
         .completed-task {
@@ -210,10 +264,10 @@
 
     <div class="pomo-card">
         <div>
-            <div class="pomo-mode" id="pomo-mode">🍅 STREAM FOCUS</div>
+            <div class="pomo-mode" id="pomo-mode">⚫ STREAM OFFLINE</div>
             <div class="pomo-sub">!task &lt;text&gt; • !pomo &lt;mins&gt; • !pomo help</div>
         </div>
-        <div class="pomo-clock" id="pomo-clock">25:00</div>
+        <div class="pomo-clock" id="pomo-clock">00:00</div>
     </div>
 
     <div class="task-container">
@@ -221,81 +275,181 @@
             <span>Co-Working Tasks</span>
             <span id="task-count">0 active</span>
         </div>
-        <div id="task-list"></div>
+
+        <!-- Pinned Broadcaster Task (Always stays at top) -->
+        <div id="pinned-broadcaster" class="pinned-broadcaster"></div>
+
+        <!-- Scrolling Viewer Tasks (Shows top 4-5, scrolls smoothly if more) -->
+        <div id="viewer-scroll-viewport" class="viewer-scroll-viewport">
+            <div id="viewer-scroll-track" class="scroll-track"></div>
+        </div>
     </div>
 
     <script src="/socket.io/socket.io.js"></script>
     <script>
         const socket = io();
         let latestUsers = {};
+        let lastStructureSignature = '';
+
+        // Number of viewer items before auto-scrolling starts
+        const MAX_STATIC_VIEWERS = 4;
 
         function formatTime(sec) {
-            const m = Math.floor(sec / 60).toString().padStart(2, '0');
-            const s = (sec % 60).toString().padStart(2, '0');
+            const safeSec = Math.max(0, sec || 0);
+            const m = Math.floor(safeSec / 60).toString().padStart(2, '0');
+            const s = (safeSec % 60).toString().padStart(2, '0');
             return `${m}:${s}`;
         }
 
-        function updatePomoUI(pomo) {
-            const pauseIcon = pomo.running ? '' : ' (⏸️)';
-            document.getElementById('pomo-mode').textContent =
-                (pomo.mode === 'work' ? '🍅 STREAM FOCUS' : '☕ STREAM BREAK') + pauseIcon;
-            document.getElementById('pomo-clock').textContent = formatTime(pomo.remainingSeconds);
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
         }
 
-        function renderTasks() {
-            const list = document.getElementById('task-list');
-            list.innerHTML = '';
-            const entries = Object.entries(latestUsers).filter(
-                ([_, u]) => u.active || (u.completed && u.completed.length > 0)
-            );
-            document.getElementById('task-count').textContent = `${entries.length} active`;
+        function updatePomoUI(pomo, isLive) {
+            const modeEl = document.getElementById('pomo-mode');
+            const clockEl = document.getElementById('pomo-clock');
 
-            for (const [user, data] of entries) {
-                const backlogBadge = data.backlog && data.backlog.length > 0
-                    ? `<span class="badge">+${data.backlog.length} queued</span>` : '';
-                const projectBadge = data.project
-                    ? `<span class="badge">[${data.project}]</span>` : '';
+            if (!isLive) {
+                modeEl.textContent = '⚫ STREAM OFFLINE';
+                clockEl.textContent = '00:00';
+                return;
+            }
 
-                let userTimerBadge = '';
-                if (data.pomoRemaining !== null && data.pomoRemaining > 0) {
-                    const icon = data.pomoPaused ? '⏸️' : '⏳';
-                    userTimerBadge = `<span class="badge badge-timer">${icon} ${formatTime(data.pomoRemaining)}</span>`;
-                }
+            if (!pomo.running && pomo.remainingSeconds <= 0) {
+                modeEl.textContent = '🍅 STREAM READY';
+                clockEl.textContent = '00:00';
+                return;
+            }
 
-                const completedHTML = (data.completed || [])
-                    .map(c => `<div class="completed-task">✓ ${c}</div>`)
-                    .join('');
+            const pauseIcon = pomo.running ? '' : ' (⏸️)';
+            modeEl.textContent =
+                (pomo.mode === 'work' ? '🍅 STREAM FOCUS' : '☕ STREAM BREAK') + pauseIcon;
+            clockEl.textContent = formatTime(pomo.remainingSeconds);
+        }
 
-                const activeHTML = data.active
-                    ? `<div class="task-text ${data.active.done ? 'done' : ''}">• ${data.active.text}</div>`
-                    : '';
+        function buildUserCardHTML(user, data, isHost = false) {
+            const hostBadge = isHost ? `<span class="badge badge-host">HOST</span>` : '';
+            const backlogBadge = data.backlog && data.backlog.length > 0
+                ? `<span class="badge">+${data.backlog.length} queued</span>` : '';
+            const projectBadge = data.project
+                ? `<span class="badge">[${escapeHTML(data.project)}]</span>` : '';
 
-                list.innerHTML += `
-          <div class="task-item">
-            <div class="user-row">
-              <span class="username">${user}</span>
-              ${projectBadge}
-              ${backlogBadge}
-              ${userTimerBadge}
-            </div>
-            ${completedHTML}
-            ${activeHTML}
-          </div>
-        `;
+            const hasTimer = data.pomoRemaining !== null && data.pomoRemaining > 0;
+            const icon = data.pomoPaused ? '⏸️' : '⏳';
+            const timerText = hasTimer ? `${icon} ${formatTime(data.pomoRemaining)}` : '';
+            const userTimerBadge = `<span class="badge badge-timer" data-user-timer="${escapeHTML(user)}" style="${hasTimer ? '' : 'display:none;'}">${timerText}</span>`;
+
+            const completedHTML = (data.completed || [])
+                .map(c => `<div class="completed-task">✓ ${escapeHTML(c)}</div>`)
+                .join('');
+
+            const activeHTML = data.active
+                ? `<div class="task-text ${data.active.done ? 'done' : ''}">• ${escapeHTML(data.active.text)}</div>`
+                : '';
+
+            return `
+                <div class="task-item">
+                    <div class="user-row">
+                        <span class="username">${escapeHTML(user)}</span>
+                        ${hostBadge}
+                        ${projectBadge}
+                        ${backlogBadge}
+                        ${userTimerBadge}
+                    </div>
+                    ${completedHTML}
+                    ${activeHTML}
+                </div>
+            `;
+        }
+
+        // Update countdown badges in-place every second so CSS scroll animation never resets
+        function updateTimersInPlace() {
+            for (const [user, data] of Object.entries(latestUsers)) {
+                const badges = document.querySelectorAll(`[data-user-timer="${CSS.escape(user)}"]`);
+                const hasTimer = data.pomoRemaining !== null && data.pomoRemaining > 0;
+                const icon = data.pomoPaused ? '⏸️' : '⏳';
+
+                badges.forEach(badge => {
+                    if (hasTimer) {
+                        badge.style.display = '';
+                        badge.textContent = `${icon} ${formatTime(data.pomoRemaining)}`;
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                });
             }
         }
 
-        socket.on('state_update', ({users, streamPomo, currentTheme}) => {
+        function renderTasks(forceRebuild = false) {
+            const entries = Object.entries(latestUsers).filter(
+                ([_, u]) => u.active || (u.completed && u.completed.length > 0)
+            );
+
+            // Build a signature of everything except the ticking seconds
+            const signature = JSON.stringify(
+                entries.map(([user, u]) => ({
+                    user,
+                    isBroadcaster: u.isBroadcaster,
+                    active: u.active,
+                    completed: u.completed,
+                    backlogLen: u.backlog ? u.backlog.length : 0,
+                    project: u.project,
+                    hasTimer: u.pomoRemaining !== null && u.pomoRemaining > 0,
+                    pomoPaused: u.pomoPaused
+                }))
+            );
+
+            // If only timer seconds changed, update badges without touching the scrolling DOM
+            if (!forceRebuild && signature === lastStructureSignature) {
+                updateTimersInPlace();
+                return;
+            }
+            lastStructureSignature = signature;
+
+            document.getElementById('task-count').textContent = `${entries.length} active`;
+
+            const broadcasterEntries = entries.filter(([_, u]) => u.isBroadcaster);
+            const viewerEntries = entries.filter(([_, u]) => !u.isBroadcaster);
+
+            // 1. Render Pinned Broadcaster Task(s)
+            const pinnedEl = document.getElementById('pinned-broadcaster');
+            pinnedEl.innerHTML = broadcasterEntries
+                .map(([user, data]) => buildUserCardHTML(user, data, true))
+                .join('');
+
+            // 2. Render Viewer Tasks (Static if <= 4, Seamless Infinite Scroll if > 4)
+            const viewportEl = document.getElementById('viewer-scroll-viewport');
+            const trackEl = document.getElementById('viewer-scroll-track');
+
+            const viewerCardsHTML = viewerEntries
+                .map(([user, data]) => buildUserCardHTML(user, data, false))
+                .join('');
+
+            if (viewerEntries.length > MAX_STATIC_VIEWERS) {
+                // Duplicate list so -50% translateY creates a seamless continuous loop
+                trackEl.innerHTML = viewerCardsHTML + viewerCardsHTML;
+                const durationSec = Math.max(14, viewerEntries.length * 4);
+                trackEl.style.setProperty('--scroll-duration', `${durationSec}s`);
+                viewportEl.classList.add('is-scrolling');
+            } else {
+                trackEl.innerHTML = viewerCardsHTML;
+                viewportEl.classList.remove('is-scrolling');
+            }
+        }
+
+        socket.on('state_update', ({ users, streamPomo, currentTheme, isStreamLive }) => {
             latestUsers = users;
             document.body.className = `theme-${currentTheme}`;
-            updatePomoUI(streamPomo);
-            renderTasks();
+            updatePomoUI(streamPomo, isStreamLive);
+            renderTasks(true);
         });
 
-        socket.on('pomo_tick', ({streamPomo, users}) => {
+        socket.on('pomo_tick', ({ streamPomo, users, isStreamLive }) => {
             latestUsers = users;
-            updatePomoUI(streamPomo);
-            renderTasks();
+            updatePomoUI(streamPomo, isStreamLive);
+            renderTasks(false);
         });
     </script>
 </body>

@@ -18,30 +18,24 @@ app.get('/health', (req, res) => {
 // ==========================================
 // STATE MANAGEMENT
 // ==========================================
-// Keyed by username:
-// {
-//   active: { text: string, done: boolean } | null,
-//   completed: string[],
-//   backlog: string[],
-//   project: string,
-//   pomoRemaining: number | null, // in seconds
-//   pomoPaused: boolean
-// }
 const users = {};
 
 // Stream-wide Pomodoro State (Broadcaster Only)
 const streamPomo = {
   running: false,
   mode: 'work', // 'work' or 'break'
-  remainingSeconds: 25 * 60,
+  remainingSeconds: 0,
   workDuration: 25 * 60,
   breakDuration: 5 * 60
 };
 
+let isStreamLive = false;
 let currentTheme = 'cozy'; // 'cozy', 'cyberpunk', 'minimal', 'retro'
 const VALID_THEMES = ['cozy', 'cyberpunk', 'minimal', 'retro'];
 
-function ensureUser(username) {
+const CHANNEL = (process.env.TWITCH_CHANNEL || '').trim().toLowerCase();
+
+function ensureUser(username, isBroadcaster = false) {
   if (!users[username]) {
     users[username] = {
       active: null,
@@ -49,20 +43,64 @@ function ensureUser(username) {
       backlog: [],
       project: '',
       pomoRemaining: null,
-      pomoPaused: false
+      pomoPaused: false,
+      isBroadcaster: isBroadcaster || username.toLowerCase() === CHANNEL
     };
+  } else if (isBroadcaster) {
+    users[username].isBroadcaster = true;
   }
   return users[username];
 }
 
-function broadcastState() {
-  io.emit('state_update', { users, streamPomo, currentTheme });
+function resetStreamPomo() {
+  streamPomo.running = false;
+  streamPomo.mode = 'work';
+  streamPomo.remainingSeconds = 0;
 }
+
+function broadcastState() {
+  io.emit('state_update', { users, streamPomo, currentTheme, isStreamLive });
+}
+
+// ==========================================
+// TWITCH LIVE STATUS CHECKER
+// ==========================================
+function checkStreamStatus() {
+  if (!CHANNEL) return;
+
+  https
+    .get(`https://decapi.me/twitch/uptime/${encodeURIComponent(CHANNEL)}`, (res) => {
+      let body = '';
+      res.on('data', (chunk) => (body += chunk));
+      res.on('end', () => {
+        const text = body.trim().toLowerCase();
+        const liveNow =
+          text.length > 0 &&
+          !text.includes('offline') &&
+          !text.includes('unable') &&
+          !text.includes('error');
+
+        if (liveNow !== isStreamLive) {
+          isStreamLive = liveNow;
+          console.log(`Stream status changed: ${isStreamLive ? 'LIVE' : 'OFFLINE'}`);
+          if (!isStreamLive) {
+            resetStreamPomo();
+          }
+          broadcastState();
+        }
+      });
+    })
+    .on('error', (err) => {
+      console.error('Stream status check error:', err.message);
+    });
+}
+
+checkStreamStatus();
+setInterval(checkStreamStatus, 45 * 1000);
 
 // ==========================================
 // TWITCH CHAT CONNECTION
 // ==========================================
-const CHANNEL = (process.env.TWITCH_CHANNEL || '').trim().toLowerCase();
 const client = new tmi.Client({
   options: { debug: false },
   identity: {
@@ -91,18 +129,18 @@ client.on('message', (channel, tags, message, self) => {
   const cmd = rawCmd.toLowerCase();
   const argText = args.join(' ').trim();
 
-  // 0. HELP COMMAND (!pomo help or !help)
+  // 0. HELP COMMAND (!pomo help or !taskhelp)
   if ((cmd === '!pomo' && argText.toLowerCase() === 'help') || cmd === '!taskhelp') {
     client.say(
       channel,
-      `@${username} 📋 Tasks: !task <text> | !later <text> | !soon <text> | !queue | !settask <#> | !done | !skip | !remove [#] | !clear || ⏳ Timers: !pomo <mins> [task] | !add_time <mins> | !pause | !play`
+      `@${username} 📋 Tasks: !task <text> | !later <text> | !soon <text> | !queue | !settask <#> | !done | !skip | !remove [#] | !clear [done] || ⏳ Timers: !pomo <mins> [task] | !add_time <mins> | !pause | !play`
     );
     return;
   }
 
   // 1. ADD / SET ACTIVE TASK (!task or !now)
   if ((cmd === '!task' || cmd === '!now') && argText) {
-    const user = ensureUser(username);
+    const user = ensureUser(username, isBroadcaster);
     const parts = argText.split(';').map(s => s.trim()).filter(Boolean);
     user.active = { text: parts[0], done: false };
     if (parts.length > 1) {
@@ -114,7 +152,7 @@ client.on('message', (channel, tags, message, self) => {
 
   // 2. RENAME ACTIVE TASK (!rename)
   else if (cmd === '!rename' && argText) {
-    const user = ensureUser(username);
+    const user = ensureUser(username, isBroadcaster);
     if (user.active) {
       user.active.text = argText;
       broadcastState();
@@ -126,7 +164,7 @@ client.on('message', (channel, tags, message, self) => {
 
   // 3. QUEUE TASKS FOR LATER (!later / !soon)
   else if ((cmd === '!later' || cmd === '!soon') && argText) {
-    const user = ensureUser(username);
+    const user = ensureUser(username, isBroadcaster);
     const parts = argText.split(';').map(s => s.trim()).filter(Boolean);
     if (cmd === '!later') {
       user.backlog.push(...parts);
@@ -158,13 +196,12 @@ client.on('message', (channel, tags, message, self) => {
 
   // 5. PICK / SET ACTIVE TASK BY NUMBER (!settask <#> or !pick <#>)
   else if ((cmd === '!settask' || cmd === '!pick') && argText) {
-    const user = ensureUser(username);
+    const user = ensureUser(username, isBroadcaster);
     const index = parseInt(argText, 10) - 1;
     if (isNaN(index) || index < 0 || index >= user.backlog.length) {
       client.say(channel, `@${username}, invalid task number! Type !queue to see your numbered tasks.`);
     } else {
       const chosenTask = user.backlog.splice(index, 1)[0];
-      // If current active task isn't finished, put it back at the front of the queue so it's not lost
       if (user.active && !user.active.done) {
         user.backlog.unshift(user.active.text);
       }
@@ -183,10 +220,8 @@ client.on('message', (channel, tags, message, self) => {
     }
 
     const finishedText = user.active.text;
-    // Save to completed list so it displays with a strikethrough on the overlay
     if (!user.active.done) {
       user.completed.push(finishedText);
-      // Keep only the latest 3 completed tasks per user so the overlay stays tidy
       if (user.completed.length > 3) user.completed.shift();
     }
 
@@ -227,7 +262,6 @@ client.on('message', (channel, tags, message, self) => {
     if (!user) return;
 
     if (!argText) {
-      // Remove only the current active task
       if (user.active) {
         const removed = user.active.text;
         user.active = user.backlog.length > 0
@@ -244,7 +278,6 @@ client.on('message', (channel, tags, message, self) => {
         client.say(channel, `@${username}, you have no active task to remove.`);
       }
     } else {
-      // Remove specific numbered task from queue
       const index = parseInt(argText, 10) - 1;
       if (isNaN(index) || index < 0 || index >= user.backlog.length) {
         client.say(channel, `@${username}, invalid queue number! Use !queue to check your list.`);
@@ -256,9 +289,39 @@ client.on('message', (channel, tags, message, self) => {
     }
   }
 
-  // 9. CLEAR ALL TASKS FOR USER (!clear)
+  // 9. CLEAR COMMANDS (!clear, !clear done, !clear all)
   else if (cmd === '!clear') {
-    if (users[username]) {
+    const subCmd = argText.toLowerCase();
+
+    if (subCmd === 'all' && isBroadcaster) {
+      for (const key of Object.keys(users)) {
+        delete users[key];
+      }
+      resetStreamPomo();
+      broadcastState();
+      client.say(channel, `🧹 @${username} reset the entire board and cleared all tasks and timers!`);
+      return;
+    }
+
+    if (subCmd === 'done') {
+      const user = users[username];
+      if (user) {
+        user.completed = [];
+        if (user.active && user.active.done) {
+          user.active = null;
+        }
+        broadcastState();
+        client.say(channel, `🧹 @${username} cleared their completed tasks.`);
+      }
+      return;
+    }
+
+    if (isBroadcaster) {
+      delete users[username];
+      resetStreamPomo();
+      broadcastState();
+      client.say(channel, `🧹 @${username} cleared the stream timer and their own tasks.`);
+    } else if (users[username]) {
       delete users[username];
       broadcastState();
       client.say(channel, `🧹 @${username} cleared all their tasks and timers.`);
@@ -267,7 +330,7 @@ client.on('message', (channel, tags, message, self) => {
 
   // 10. SET PROJECT TAG (!project <name>)
   else if (cmd === '!project') {
-    const user = ensureUser(username);
+    const user = ensureUser(username, isBroadcaster);
     user.project = argText;
     broadcastState();
     client.say(
@@ -281,7 +344,7 @@ client.on('message', (channel, tags, message, self) => {
     const [minStr, ...taskWords] = argText.split(' ');
     const minutes = parseInt(minStr, 10);
     if (!isNaN(minutes) && minutes > 0 && minutes <= 240) {
-      const user = ensureUser(username);
+      const user = ensureUser(username, isBroadcaster);
       user.pomoRemaining = minutes * 60;
       user.pomoPaused = false;
 
@@ -302,7 +365,7 @@ client.on('message', (channel, tags, message, self) => {
   else if (cmd === '!add_time' && argText) {
     const minutes = parseInt(argText.split(' ')[0], 10);
     if (!isNaN(minutes) && minutes > 0 && minutes <= 240) {
-      const user = ensureUser(username);
+      const user = ensureUser(username, isBroadcaster);
       if (!user.active) {
         user.active = { text: 'Focus Session', done: false };
       } else if (user.active.done) {
@@ -344,6 +407,10 @@ client.on('message', (channel, tags, message, self) => {
   // BROADCASTER-ONLY CONTROLS (ADMIN ONLY)
   // ==========================================
   else if (cmd === '!startpomo' && isBroadcaster) {
+    if (!isStreamLive) {
+      client.say(channel, `⚠️ @${username}, the stream appears offline—the main stream timer only runs while live!`);
+      return;
+    }
     const [wMin, bMin] = args.map(n => parseInt(n, 10));
     if (!isNaN(wMin) && wMin > 0) streamPomo.workDuration = wMin * 60;
     if (!isNaN(bMin) && bMin > 0) streamPomo.breakDuration = bMin * 60;
@@ -355,9 +422,20 @@ client.on('message', (channel, tags, message, self) => {
   }
 
   else if (cmd === '!pausepomo' && isBroadcaster) {
+    if (!isStreamLive) return;
     streamPomo.running = !streamPomo.running;
     broadcastState();
     client.say(channel, streamPomo.running ? `▶️ Stream Focus Session resumed!` : `⏸️ Stream Focus Session paused.`);
+  }
+
+  else if ((cmd === '!stop' || cmd === '!stoppomo') && isBroadcaster) {
+    resetStreamPomo();
+    if (users[username]) {
+      users[username].pomoRemaining = null;
+      users[username].pomoPaused = false;
+    }
+    broadcastState();
+    client.say(channel, `🛑 @${username} stopped and cleared the broadcaster timer (viewer timers unaffected).`);
   }
 
   else if (cmd === '!theme' && isBroadcaster && argText) {
@@ -378,8 +456,7 @@ client.on('message', (channel, tags, message, self) => {
 setInterval(() => {
   let stateChanged = false;
 
-  // 1. Tick Stream-wide Pomodoro (if Broadcaster has it running)
-  if (streamPomo.running) {
+  if (streamPomo.running && isStreamLive) {
     streamPomo.remainingSeconds--;
     if (streamPomo.remainingSeconds <= 0) {
       if (streamPomo.mode === 'work') {
@@ -395,7 +472,6 @@ setInterval(() => {
     }
   }
 
-  // 2. Tick Independent Personal Viewer Timers
   for (const [user, data] of Object.entries(users)) {
     if (data.pomoRemaining !== null && !data.pomoPaused) {
       data.pomoRemaining--;
@@ -414,16 +490,14 @@ setInterval(() => {
     }
   }
 
-  io.emit('pomo_tick', { streamPomo, users });
+  io.emit('pomo_tick', { streamPomo, users, isStreamLive });
   if (stateChanged) broadcastState();
 }, 1000);
 
-// Send initial state whenever OBS overlay connects
 io.on('connection', (socket) => {
-  socket.emit('state_update', { users, streamPomo, currentTheme });
+  socket.emit('state_update', { users, streamPomo, currentTheme, isStreamLive });
 });
 
-// Built-in Self-Ping every 10 minutes
 if (process.env.PUBLIC_URL) {
   setInterval(() => {
     https.get(`${process.env.PUBLIC_URL}/health`, (res) => {
