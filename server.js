@@ -11,7 +11,7 @@ const io = new Server(server);
 app.use(express.static('public'));
 
 app.get('/health', (req, res) => {
-  res.status(200).send('OK - SuperSarBot is awake!');
+  res.status(200).send('OK - SuperSourBot is awake!');
 });
 
 // ==========================================
@@ -136,7 +136,7 @@ const client = new tmi.Client({
 client.connect().catch(console.error);
 
 client.on('connected', () => {
-  console.log(`SuperSarBot connected to Twitch IRC! Joined channel: "${CHANNEL}"`);
+  console.log(`SuperSourBot connected to Twitch IRC! Joined channel: "${CHANNEL}"`);
 });
 
 client.on('message', (channel, tags, message, self) => {
@@ -153,17 +153,17 @@ client.on('message', (channel, tags, message, self) => {
   const argText = args.join(' ').trim();
 
   // ------------------------------------------
-  // 0. HELP COMMAND (!help, !sar help, !pomo help)
+  // 0. HELP COMMAND (!help, !sour help, !pomo help)
   // ------------------------------------------
   if (
     cmd === '!taskhelp' ||
-    ((cmd === '!sar' || cmd === '!pomo' || cmd === '!help') &&
+    ((cmd === '!sour' || cmd === '!pomo' || cmd === '!help') &&
       (!argText || argText.toLowerCase() === 'help'))
   ) {
     triggerHelpPopup();
     client.say(
       channel,
-      `@${username} ✨ SuperSarBot Commands — Simple: !task <task>, !done | Advanced: !now <task>, !later <task>, !backlog, !next, !edit <task>, !remove, !clear | Timer: !sar pomo <mins>`
+      `@${username} ✨ SuperSourBot Commands — Simple: !task <task>, !done | Advanced: !now <task>, !later <task>, !backlog, !next, !edit <task>, !remove, !clear | Timer: !sour pomo <mins>`
     );
     return;
   }
@@ -425,13 +425,13 @@ client.on('message', (channel, tags, message, self) => {
   }
 
   // ------------------------------------------
-  // 11. PERSONAL TIMER: !sar pomo <mins> [task] OR !pomo <mins> [task]
+  // 11. PERSONAL TIMER: !sour pomo <mins> [task] OR !pomo <mins> [task]
   // ------------------------------------------
   else if (
     (cmd === '!pomo' && argText) ||
-    (cmd === '!sar' && args[0] && args[0].toLowerCase() === 'pomo')
+    (cmd === '!sour' && args[0] && args[0].toLowerCase() === 'pomo')
   ) {
-    const timerArgs = cmd === '!sar' ? args.slice(1) : args;
+    const timerArgs = cmd === '!sour' ? args.slice(1) : args;
     const minutes = timerArgs[0] ? parseInt(timerArgs[0], 10) : 25;
     const customTask = timerArgs.slice(1).join(' ').trim();
 
@@ -455,7 +455,7 @@ client.on('message', (channel, tags, message, self) => {
         `❤️ @${username} started a ${minutes}m timer for "${user.active.text}"!`
       );
     } else {
-      client.say(channel, `@${username}, use "!sar pomo <minutes> [task]" (1–240 mins).`);
+      client.say(channel, `@${username}, use "!sour pomo <minutes> [task]" (1–240 mins).`);
     }
   }
 
@@ -525,7 +525,7 @@ client.on('message', (channel, tags, message, self) => {
     if (VALID_THEMES.includes(requestedTheme)) {
       currentTheme = requestedTheme;
       broadcastState();
-      client.say(channel, `🎨 SuperSarBot theme switched to: ${currentTheme}`);
+      client.say(channel, `🎨 SuperSourBot theme switched to: ${currentTheme}`);
     } else {
       client.say(channel, `Available themes: ${VALID_THEMES.join(', ')}`);
     }
@@ -605,4 +605,4 @@ if (process.env.PUBLIC_URL) {
 }
 
 const PORT = process.env.PORT || 10000;
-server.listen(PORT, () => console.log(`SuperSarBot running on port ${PORT}`));
+server.listen(PORT, () => console.log(`SuperSourBot running on port ${PORT}`));
