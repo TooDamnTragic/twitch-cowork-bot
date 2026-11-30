@@ -3,68 +3,109 @@
 
 <head>
     <meta charset="UTF-8" />
-    <title>Co-Working Overlay</title>
+    <title>SuperSarBot Co-Working Overlay</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Plus+Jakarta+Sans:wght@400;600;800&family=Quicksand:wght@500;700&family=VT323&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Orbitron:wght@600;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Quicksand:wght@600;700&family=VT323&display=swap"
         rel="stylesheet">
 
     <style>
-        /* 1. COZY THEME */
+        /* =========================================================
+           1. SUPER SWEET FROSTED GLASS THEME (DEFAULT)
+           ========================================================= */
+        body.theme-glass {
+            --font-family: 'Nunito', 'Plus Jakarta Sans', sans-serif;
+            --bg-card: rgba(255, 248, 246, 0.24);
+            --bg-card-strong: rgba(255, 245, 242, 0.32);
+            --backdrop: blur(18px) saturate(140%);
+            --border-style: 1.5px solid rgba(255, 255, 255, 0.48);
+            --border-radius: 18px;
+            --card-shadow: 0 12px 32px rgba(35, 18, 22, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            --text-main: #ffffff;
+            --text-soft: rgba(255, 255, 255, 0.85);
+            --text-muted: rgba(255, 255, 255, 0.62);
+            --accent: #ffd6a5;
+            --pill-bg: rgba(255, 255, 255, 0.26);
+            --text-shadow: 0 1px 3px rgba(45, 22, 28, 0.35);
+            --ring-track: rgba(255, 255, 255, 0.28);
+            --ring-fill: #ffffff;
+        }
+
+        /* 2. COZY THEME */
         body.theme-cozy {
             --font-family: 'Quicksand', sans-serif;
-            --bg-card: rgba(43, 33, 27, 0.90);
-            --accent: #f4a261;
-            --accent-secondary: #e76f51;
-            --text-main: #fefae0;
-            --text-muted: #d4a373;
+            --bg-card: rgba(43, 33, 27, 0.86);
+            --bg-card-strong: rgba(43, 33, 27, 0.94);
+            --backdrop: blur(12px);
+            --border-style: 1.5px solid rgba(244, 162, 97, 0.4);
             --border-radius: 18px;
-            --border-style: 2px solid rgba(244, 162, 97, 0.35);
-            --card-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-            --text-glow: none;
+            --card-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+            --text-main: #fefae0;
+            --text-soft: #faedcd;
+            --text-muted: #d4a373;
+            --accent: #f4a261;
+            --pill-bg: rgba(244, 162, 97, 0.22);
+            --text-shadow: none;
+            --ring-track: rgba(255, 255, 255, 0.16);
+            --ring-fill: #f4a261;
         }
 
-        /* 2. CYBERPUNK THEME */
+        /* 3. CYBERPUNK THEME */
         body.theme-cyberpunk {
             --font-family: 'Orbitron', sans-serif;
-            --bg-card: rgba(10, 4, 26, 0.92);
-            --accent: #00f5d4;
-            --accent-secondary: #ff007f;
-            --text-main: #ffffff;
-            --text-muted: #ff007f;
-            --border-radius: 2px;
+            --bg-card: rgba(10, 4, 26, 0.88);
+            --bg-card-strong: rgba(14, 6, 36, 0.95);
+            --backdrop: blur(12px);
             --border-style: 2px solid #00f5d4;
-            --card-shadow: 0 0 15px rgba(0, 245, 212, 0.4), inset 0 0 10px rgba(255, 0, 127, 0.2);
-            --text-glow: 0 0 8px rgba(0, 245, 212, 0.7);
+            --border-radius: 4px;
+            --card-shadow: 0 0 18px rgba(0, 245, 212, 0.35);
+            --text-main: #ffffff;
+            --text-soft: #e0fbfc;
+            --text-muted: #ff007f;
+            --accent: #00f5d4;
+            --pill-bg: rgba(0, 245, 212, 0.2);
+            --text-shadow: 0 0 8px rgba(0, 245, 212, 0.6);
+            --ring-track: rgba(255, 0, 127, 0.25);
+            --ring-fill: #00f5d4;
         }
 
-        /* 3. MINIMAL THEME */
+        /* 4. MINIMAL DARK THEME */
         body.theme-minimal {
             --font-family: 'Plus Jakarta Sans', sans-serif;
-            --bg-card: rgba(18, 18, 20, 0.82);
-            --accent: #ffffff;
-            --accent-secondary: #a1a1aa;
+            --bg-card: rgba(18, 18, 22, 0.82);
+            --bg-card-strong: rgba(24, 24, 28, 0.92);
+            --backdrop: blur(14px);
+            --border-style: 1px solid rgba(255, 255, 255, 0.16);
+            --border-radius: 14px;
+            --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
             --text-main: #f4f4f5;
+            --text-soft: #d4d4d8;
             --text-muted: #a1a1aa;
-            --border-radius: 10px;
-            --border-style: 1px solid rgba(255, 255, 255, 0.14);
-            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-            --text-glow: none;
+            --accent: #ffffff;
+            --pill-bg: rgba(255, 255, 255, 0.14);
+            --text-shadow: none;
+            --ring-track: rgba(255, 255, 255, 0.15);
+            --ring-fill: #ffffff;
         }
 
-        /* 4. RETRO ARCADE THEME */
+        /* 5. RETRO THEME */
         body.theme-retro {
             --font-family: 'VT323', monospace;
-            --bg-card: rgba(0, 18, 10, 0.94);
-            --accent: #39ff14;
-            --accent-secondary: #ffb703;
-            --text-main: #e0ffe0;
-            --text-muted: #7ae582;
-            --border-radius: 0px;
+            --bg-card: rgba(0, 18, 10, 0.92);
+            --bg-card-strong: rgba(0, 24, 14, 0.96);
+            --backdrop: none;
             --border-style: 3px dashed #39ff14;
-            --card-shadow: 6px 6px 0px rgba(57, 255, 20, 0.3);
-            --text-glow: 0 0 6px rgba(57, 255, 20, 0.6);
+            --border-radius: 0px;
+            --card-shadow: 6px 6px 0px rgba(57, 255, 20, 0.25);
+            --text-main: #e0ffe0;
+            --text-soft: #b7f7b7;
+            --text-muted: #7ae582;
+            --accent: #39ff14;
+            --pill-bg: rgba(57, 255, 20, 0.2);
+            --text-shadow: 0 0 6px rgba(57, 255, 20, 0.5);
+            --ring-track: rgba(57, 255, 20, 0.2);
+            --ring-fill: #39ff14;
         }
 
         * {
@@ -73,120 +114,85 @@
             padding: 0;
         }
 
+        html,
         body {
+            width: 1920px;
+            height: 1080px;
             background: transparent;
             font-family: var(--font-family);
             color: var(--text-main);
-            width: 400px;
-            padding: 12px;
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-
-        body.theme-retro {
-            font-size: 120%;
-            letter-spacing: 0.5px;
-        }
-
-        /* Stream Pomodoro Header */
-        .pomo-card {
-            background: var(--bg-card);
-            border: var(--border-style);
-            border-left: 6px solid var(--accent);
-            border-radius: var(--border-radius);
-            padding: 12px 16px;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: var(--card-shadow);
-        }
-
-        .pomo-mode {
-            font-size: 14px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--accent);
-            text-shadow: var(--text-glow);
-        }
-
-        .pomo-sub {
-            font-size: 11px;
-            color: var(--text-muted);
-            margin-top: 3px;
-        }
-
-        .pomo-clock {
-            font-size: 28px;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-            text-shadow: var(--text-glow);
-        }
-
-        /* Task List Container */
-        .task-container {
-            background: var(--bg-card);
-            border: var(--border-style);
-            border-radius: var(--border-radius);
-            padding: 12px 16px;
-            box-shadow: var(--card-shadow);
-            overflow: hidden;
-        }
-
-        .task-header {
-            font-size: 13px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding-bottom: 6px;
-        }
-
-        /* Pinned Broadcaster Section (Stays Static at Top) */
-        .pinned-broadcaster {
-            background: rgba(255, 255, 255, 0.06);
-            border-left: 3px solid var(--accent);
-            border-radius: 8px;
-            padding: 8px 10px;
-            margin-bottom: 8px;
-        }
-
-        .pinned-broadcaster:empty {
-            display: none;
-        }
-
-        .pinned-broadcaster .task-item {
-            padding: 0;
-            border-bottom: none;
-        }
-
-        /* Viewer Scrolling Window (~4-5 items tall) */
-        .viewer-scroll-viewport {
-            max-height: 290px;
             overflow: hidden;
             position: relative;
         }
 
-        .viewer-scroll-viewport.is-scrolling {
-            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%);
-            mask-image: linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%);
-        }
-
-        .scroll-track {
+        /* =========================================================
+           1. TOP-LEFT MAIN TASK LIST PANEL (Matches Super Sweet Bot)
+           ========================================================= */
+        .task-panel {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            width: 530px;
+            max-height: 615px;
+            background: var(--bg-card);
+            backdrop-filter: var(--backdrop);
+            -webkit-backdrop-filter: var(--backdrop);
+            border: var(--border-style);
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            padding: 18px 22px 16px 22px;
             display: flex;
             flex-direction: column;
+            transition: all 0.35s ease;
         }
 
-        .viewer-scroll-viewport.is-scrolling .scroll-track {
-            animation: verticalTicker var(--scroll-duration, 20s) linear infinite;
+        .task-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.22);
         }
 
-        @keyframes verticalTicker {
+        .task-panel-title {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+            color: var(--text-main);
+            text-shadow: var(--text-shadow);
+        }
+
+        .task-panel-counter {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-soft);
+            text-shadow: var(--text-shadow);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .task-scroll-viewport {
+            max-height: 530px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .task-scroll-viewport.is-scrolling {
+            -webkit-mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 100%);
+            mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 100%);
+        }
+
+        .task-scroll-track {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .task-scroll-viewport.is-scrolling .task-scroll-track {
+            animation: smoothVerticalScroll var(--scroll-duration, 24s) linear infinite;
+        }
+
+        @keyframes smoothVerticalScroll {
             0% {
                 transform: translateY(0);
             }
@@ -196,92 +202,394 @@
             }
         }
 
-        .task-item {
-            padding: 9px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            font-size: 15px;
-            line-height: 1.4;
-        }
-
-        .viewer-scroll-viewport:not(.is-scrolling) .task-item:last-child {
-            border-bottom: none;
-        }
-
-        .user-row {
+        .task-row {
             display: flex;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 4px;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 20px;
+            line-height: 1.32;
+            text-shadow: var(--text-shadow);
+            animation: rowFadeIn 0.35s ease;
         }
 
-        .username {
-            font-weight: 800;
-            color: var(--accent);
-            text-shadow: var(--text-glow);
+        @keyframes rowFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        .badge {
-            font-size: 11px;
-            font-weight: 600;
-            padding: 2px 7px;
-            border-radius: 6px;
-            background: rgba(255, 255, 255, 0.12);
+        .task-row-left {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .check-slot {
+            width: 20px;
+            flex-shrink: 0;
+            font-weight: 900;
+            font-size: 19px;
+            color: var(--text-main);
+            text-align: center;
+        }
+
+        .row-content {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
             color: var(--text-main);
         }
 
-        .badge-host {
-            background: var(--accent);
-            color: #111;
+        .row-username {
             font-weight: 800;
         }
 
-        .badge-timer {
-            background: rgba(255, 255, 255, 0.18);
-            border: 1px solid var(--accent);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .completed-task {
-            font-size: 13px;
-            text-decoration: line-through;
-            opacity: 0.45;
-            margin-bottom: 2px;
-        }
-
-        .task-text {
+        .row-task-text {
             font-weight: 600;
         }
 
-        .task-text.done {
+        /* Completed rows: checkmark + strikethrough on task text */
+        .task-row.is-done .row-task-text {
             text-decoration: line-through;
-            opacity: 0.5;
+            text-decoration-thickness: 2px;
+            opacity: 0.72;
+        }
+
+        .task-row.is-done .row-username {
+            opacity: 0.85;
+        }
+
+        /* Individual Timer Pill Badge (00:00 ❤️) */
+        .user-timer-pill {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 12px;
+            border-radius: 999px;
+            background: var(--pill-bg);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            font-size: 16px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-main);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .empty-hint {
+            font-size: 17px;
+            color: var(--text-soft);
+            opacity: 0.8;
+            padding: 8px 4px;
+            text-shadow: var(--text-shadow);
+        }
+
+        /* =========================================================
+           2. BOTTOM-LEFT INTERACTIVE POP-UP CARDS ("My Tasks" & "Use the Task List")
+           Fades in when a viewer adds/completes/checks a task, then fades out!
+           ========================================================= */
+        .popup-dock {
+            position: absolute;
+            bottom: 24px;
+            left: 24px;
+            display: flex;
+            align-items: stretch;
+            gap: 18px;
+            pointer-events: none;
+        }
+
+        .popup-card {
+            background: var(--bg-card-strong);
+            backdrop-filter: var(--backdrop);
+            -webkit-backdrop-filter: var(--backdrop);
+            border: var(--border-style);
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            padding: 20px 24px;
+            text-shadow: var(--text-shadow);
+            opacity: 0;
+            transform: translateY(22px) scale(0.97);
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            display: none;
+        }
+
+        .popup-card.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Left Help Card: "Use the Task List" */
+        .help-card {
+            width: 265px;
+        }
+
+        /* Right Personal Card: "My Tasks" */
+        .mytasks-card {
+            width: 340px;
+        }
+
+        .popup-title {
+            font-size: 22px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 14px;
+            color: var(--text-main);
+        }
+
+        .popup-subtitle-badge {
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--accent);
+            text-align: center;
+            margin-top: -10px;
+            margin-bottom: 12px;
+        }
+
+        .popup-section-label {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-top: 10px;
+            margin-bottom: 6px;
+        }
+
+        .popup-section-label:first-of-type {
+            margin-top: 0;
+        }
+
+        .help-cmd-line {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-soft);
+            padding-left: 10px;
+            line-height: 1.45;
+        }
+
+        .help-cmd-line strong {
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .active-task-highlight {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-main);
+            padding: 4px 6px;
+            margin-bottom: 8px;
+        }
+
+        .backlog-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding-left: 6px;
+        }
+
+        .backlog-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .backlog-item.is-placeholder {
+            opacity: 0.45;
+            font-weight: 600;
+        }
+
+        .backlog-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            flex-shrink: 0;
+        }
+
+        /* =========================================================
+           3. BOTTOM-RIGHT CIRCULAR POMODORO WIDGET (Matches Super Sweet Bot)
+           ========================================================= */
+        .pomo-widget {
+            position: absolute;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: var(--bg-card);
+            backdrop-filter: var(--backdrop);
+            -webkit-backdrop-filter: var(--backdrop);
+            border: var(--border-style);
+            border-radius: 999px;
+            box-shadow: var(--card-shadow);
+            padding: 12px 32px 12px 14px;
+            text-shadow: var(--text-shadow);
+        }
+
+        .pomo-ring-wrapper {
+            position: relative;
+            width: 118px;
+            height: 118px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pomo-ring-svg {
+            width: 118px;
+            height: 118px;
+            transform: rotate(-90deg);
+        }
+
+        .pomo-ring-bg {
+            fill: rgba(255, 255, 255, 0.12);
+            stroke: var(--ring-track);
+            stroke-width: 8;
+        }
+
+        .pomo-ring-progress {
+            fill: none;
+            stroke: var(--ring-fill);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 314.16;
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 0.8s linear;
+        }
+
+        .pomo-time-text {
+            position: absolute;
+            font-size: 27px;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+        }
+
+        .pomo-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 135px;
+        }
+
+        .pomo-cycle-label {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+
+        .pomo-mode-label {
+            font-size: 23px;
+            font-weight: 700;
+            color: var(--text-soft);
+            margin-top: 2px;
+        }
+
+        /* Optional single-widget isolation via URL params (?widget=tasks | popup | pomo) */
+        body.only-tasks .popup-dock,
+        body.only-tasks .pomo-widget {
+            display: none !important;
+        }
+
+        body.only-popup .task-panel,
+        body.only-popup .pomo-widget {
+            display: none !important;
+        }
+
+        body.only-pomo .task-panel,
+        body.only-pomo .popup-dock {
+            display: none !important;
         }
     </style>
 </head>
 
-<body class="theme-cozy">
+<body class="theme-glass">
 
-    <div class="pomo-card">
-        <div>
-            <div class="pomo-mode" id="pomo-mode">⚫ STREAM OFFLINE</div>
-            <div class="pomo-sub">!task &lt;text&gt; • !pomo &lt;mins&gt; • !pomo help</div>
+    <!-- 1. TOP-LEFT TASK LIST -->
+    <div class="task-panel">
+        <div class="task-panel-header">
+            <span class="task-panel-title">Super Sar Task List</span>
+            <span class="task-panel-counter" id="task-counter">0/0</span>
         </div>
-        <div class="pomo-clock" id="pomo-clock">00:00</div>
+
+        <div class="task-scroll-viewport" id="task-scroll-viewport">
+            <div class="task-scroll-track" id="task-scroll-track">
+                <div class="empty-hint">Type <strong>!task &lt;your task&gt;</strong> in chat to join!</div>
+            </div>
+        </div>
     </div>
 
-    <div class="task-container">
-        <div class="task-header">
-            <span>Co-Working Tasks</span>
-            <span id="task-count">0 active</span>
+    <!-- 2. BOTTOM-LEFT INTERACTIVE FADE-IN/FADE-OUT POPUP CARDS -->
+    <div class="popup-dock">
+        <!-- Cheat-Sheet Card (Shown on !help or first task) -->
+        <div class="popup-card help-card" id="help-popup-card">
+            <div class="popup-title">Use the Task List</div>
+
+            <div class="popup-section-label">Simple</div>
+            <div class="help-cmd-line"><strong>!task</strong> Tidy up</div>
+            <div class="help-cmd-line"><strong>!done</strong></div>
+
+            <div class="popup-section-label">Advanced</div>
+            <div class="help-cmd-line"><strong>!now</strong> Tidy up</div>
+            <div class="help-cmd-line"><strong>!later</strong> Prepare dinner</div>
+            <div class="help-cmd-line"><strong>!backlog</strong></div>
+
+            <div class="popup-section-label">Your own timer</div>
+            <div class="help-cmd-line"><strong>!sar pomo</strong> 25</div>
+
+            <div class="popup-section-label">Help</div>
+            <div class="help-cmd-line"><strong>!help</strong></div>
         </div>
 
-        <!-- Pinned Broadcaster Task (Always stays at top) -->
-        <div id="pinned-broadcaster" class="pinned-broadcaster"></div>
+        <!-- Personal Viewer Card ("My Tasks" - Fades in when user interacts!) -->
+        <div class="popup-card mytasks-card" id="user-popup-card">
+            <div class="popup-title" id="popup-card-title">My Tasks</div>
+            <div class="popup-subtitle-badge" id="popup-card-user">@viewer • Task Added</div>
 
-        <!-- Scrolling Viewer Tasks (Shows top 4-5, scrolls smoothly if more) -->
-        <div id="viewer-scroll-viewport" class="viewer-scroll-viewport">
-            <div id="viewer-scroll-track" class="scroll-track"></div>
+            <div class="popup-section-label">Active Task</div>
+            <div class="active-task-highlight" id="popup-active-task">
+                <span>⚡</span>
+                <span>None</span>
+            </div>
+
+            <div class="popup-section-label">Tasks in Backlog</div>
+            <div class="backlog-list" id="popup-backlog-list"></div>
+        </div>
+    </div>
+
+    <!-- 3. BOTTOM-RIGHT CIRCULAR POMODORO TIMER -->
+    <div class="pomo-widget" id="pomo-widget">
+        <div class="pomo-ring-wrapper">
+            <svg class="pomo-ring-svg" viewBox="0 0 118 118">
+                <circle class="pomo-ring-bg" cx="59" cy="59" r="50"></circle>
+                <circle class="pomo-ring-progress" id="pomo-ring-progress" cx="59" cy="59" r="50"></circle>
+            </svg>
+            <div class="pomo-time-text" id="pomo-clock">25:00</div>
+        </div>
+
+        <div class="pomo-info">
+            <div class="pomo-cycle-label" id="pomo-cycle-label">Pomo 1 / 4</div>
+            <div class="pomo-mode-label" id="pomo-mode-label">Ready</div>
         </div>
     </div>
 
@@ -289,10 +597,20 @@
     <script>
         const socket = io();
         let latestUsers = {};
-        let lastStructureSignature = '';
+        let lastSignature = '';
 
-        // Number of viewer items before auto-scrolling starts
-        const MAX_STATIC_VIEWERS = 4;
+        // Support optional ?widget=tasks | ?widget=popup | ?widget=pomo
+        const params = new URLSearchParams(window.location.search);
+        const widgetMode = params.get('widget');
+        if (widgetMode === 'tasks') document.body.classList.add('only-tasks');
+        if (widgetMode === 'popup') document.body.classList.add('only-popup');
+        if (widgetMode === 'pomo') document.body.classList.add('only-pomo');
+
+        const MAX_STATIC_ROWS = 13;
+        const RING_CIRCUMFERENCE = 2 * Math.PI * 50; // 314.16
+
+        let userPopupTimeout = null;
+        let helpPopupTimeout = null;
 
         function formatTime(sec) {
             const safeSec = Math.max(0, sec || 0);
@@ -307,149 +625,257 @@
             return div.innerHTML;
         }
 
-        function updatePomoUI(pomo, isLive) {
-            const modeEl = document.getElementById('pomo-mode');
+        // ==========================================
+        // POMODORO RING & CLOCK UPDATE
+        // ==========================================
+        function updatePomoUI(pomo) {
             const clockEl = document.getElementById('pomo-clock');
+            const cycleEl = document.getElementById('pomo-cycle-label');
+            const modeEl = document.getElementById('pomo-mode-label');
+            const ringEl = document.getElementById('pomo-ring-progress');
 
-            if (!isLive) {
-                modeEl.textContent = '⚫ STREAM OFFLINE';
-                clockEl.textContent = '00:00';
-                return;
-            }
+            cycleEl.textContent = `Pomo ${pomo.currentCycle || 1} / ${pomo.totalCycles || 4}`;
 
             if (!pomo.running && pomo.remainingSeconds <= 0) {
-                modeEl.textContent = '🍅 STREAM READY';
-                clockEl.textContent = '00:00';
+                clockEl.textContent = formatTime(pomo.workDuration || 1500);
+                modeEl.textContent = 'Ready';
+                ringEl.style.strokeDashoffset = 0;
                 return;
             }
 
-            const pauseIcon = pomo.running ? '' : ' (⏸️)';
-            modeEl.textContent =
-                (pomo.mode === 'work' ? '🍅 STREAM FOCUS' : '☕ STREAM BREAK') + pauseIcon;
             clockEl.textContent = formatTime(pomo.remainingSeconds);
+            const baseLabel = pomo.mode === 'work' ? 'Focus' : 'Break';
+            modeEl.textContent = pomo.running ? baseLabel : `${baseLabel} (Paused)`;
+
+            const total = Math.max(1, pomo.totalSeconds || pomo.workDuration || 1500);
+            const fraction = Math.max(0, Math.min(1, pomo.remainingSeconds / total));
+            const offset = RING_CIRCUMFERENCE * (1 - fraction);
+            ringEl.style.strokeDashoffset = offset;
         }
 
-        function buildUserCardHTML(user, data, isHost = false) {
-            const hostBadge = isHost ? `<span class="badge badge-host">HOST</span>` : '';
-            const backlogBadge = data.backlog && data.backlog.length > 0
-                ? `<span class="badge">+${data.backlog.length} queued</span>` : '';
-            const projectBadge = data.project
-                ? `<span class="badge">[${escapeHTML(data.project)}]</span>` : '';
+        // ==========================================
+        // TOP-LEFT TASK LIST RENDERER
+        // ==========================================
+        function renderTaskList(forceRebuild = false) {
+            const rows = [];
+            let completedTotal = 0;
+            let grandTotal = 0;
 
-            const hasTimer = data.pomoRemaining !== null && data.pomoRemaining > 0;
-            const icon = data.pomoPaused ? '⏸️' : '⏳';
-            const timerText = hasTimer ? `${icon} ${formatTime(data.pomoRemaining)}` : '';
-            const userTimerBadge = `<span class="badge badge-timer" data-user-timer="${escapeHTML(user)}" style="${hasTimer ? '' : 'display:none;'}">${timerText}</span>`;
+            // Sort users so broadcaster appears first, followed by active viewers
+            const sortedUsers = Object.entries(latestUsers).sort(([, a], [, b]) => {
+                if (a.isBroadcaster && !b.isBroadcaster) return -1;
+                if (!a.isBroadcaster && b.isBroadcaster) return 1;
+                return 0;
+            });
 
-            const completedHTML = (data.completed || [])
-                .map(c => `<div class="completed-task">✓ ${escapeHTML(c)}</div>`)
+            for (const [username, data] of sortedUsers) {
+                // 1. Add user's completed tasks (checked off with ✓ and strikethrough)
+                if (data.completed && data.completed.length > 0) {
+                    for (const doneText of data.completed) {
+                        completedTotal++;
+                        grandTotal++;
+                        rows.push({
+                            username,
+                            text: doneText,
+                            done: true,
+                            hasTimer: false,
+                            pomoRemaining: null,
+                            pomoPaused: false
+                        });
+                    }
+                }
+
+                // 2. Add user's active task (unless it's already counted in completed)
+                if (data.active) {
+                    if (data.active.done) {
+                        // Already added via data.completed above; attach timer badge to their last row if active
+                        const lastUserRow = [...rows].reverse().find((r) => r.username === username);
+                        if (lastUserRow && data.pomoRemaining !== null && data.pomoRemaining > 0) {
+                            lastUserRow.hasTimer = true;
+                            lastUserRow.pomoRemaining = data.pomoRemaining;
+                            lastUserRow.pomoPaused = data.pomoPaused;
+                        }
+                    } else {
+                        grandTotal++;
+                        rows.push({
+                            username,
+                            text: data.active.text,
+                            done: false,
+                            hasTimer: data.pomoRemaining !== null && data.pomoRemaining > 0,
+                            pomoRemaining: data.pomoRemaining,
+                            pomoPaused: data.pomoPaused
+                        });
+                    }
+                }
+            }
+
+            document.getElementById('task-counter').textContent = `${completedTotal}/${grandTotal}`;
+
+            // Signature ignores ticking seconds so scroll animation never jumps
+            const signature = JSON.stringify(
+                rows.map((r) => ({
+                    u: r.username,
+                    t: r.text,
+                    d: r.done,
+                    ht: r.hasTimer,
+                    p: r.pomoPaused
+                }))
+            );
+
+            if (!forceRebuild && signature === lastSignature) {
+                updateUserTimersInPlace();
+                return;
+            }
+            lastSignature = signature;
+
+            const viewportEl = document.getElementById('task-scroll-viewport');
+            const trackEl = document.getElementById('task-scroll-track');
+
+            if (rows.length === 0) {
+                viewportEl.classList.remove('is-scrolling');
+                trackEl.innerHTML = `<div class="empty-hint">Type <strong>!task &lt;your task&gt;</strong> in chat to join!</div>`;
+                return;
+            }
+
+            const rowsHTML = rows
+                .map((row) => {
+                    const checkIcon = row.done ? '✓' : '';
+                    const timerBadgeHTML = row.hasTimer
+                        ? `<span class="user-timer-pill" data-user-timer="${escapeHTML(row.username)}">${formatTime(row.pomoRemaining)} ${row.pomoPaused ? '⏸️' : '❤️'}</span>`
+                        : '';
+
+                    return `
+                        <div class="task-row ${row.done ? 'is-done' : ''}">
+                            <div class="task-row-left">
+                                <span class="check-slot">${checkIcon}</span>
+                                <div class="row-content">
+                                    <span class="row-username">${escapeHTML(row.username)}:</span>
+                                    <span class="row-task-text">${escapeHTML(row.text)}</span>
+                                </div>
+                            </div>
+                            ${timerBadgeHTML}
+                        </div>
+                    `;
+                })
                 .join('');
 
-            const activeHTML = data.active
-                ? `<div class="task-text ${data.active.done ? 'done' : ''}">• ${escapeHTML(data.active.text)}</div>`
-                : '';
-
-            return `
-                <div class="task-item">
-                    <div class="user-row">
-                        <span class="username">${escapeHTML(user)}</span>
-                        ${hostBadge}
-                        ${projectBadge}
-                        ${backlogBadge}
-                        ${userTimerBadge}
-                    </div>
-                    ${completedHTML}
-                    ${activeHTML}
-                </div>
-            `;
+            if (rows.length > MAX_STATIC_ROWS) {
+                trackEl.innerHTML = rowsHTML + rowsHTML;
+                const durationSec = Math.max(18, rows.length * 2.4);
+                trackEl.style.setProperty('--scroll-duration', `${durationSec}s`);
+                viewportEl.classList.add('is-scrolling');
+            } else {
+                trackEl.innerHTML = rowsHTML;
+                viewportEl.classList.remove('is-scrolling');
+            }
         }
 
-        // Update countdown badges in-place every second so CSS scroll animation never resets
-        function updateTimersInPlace() {
-            for (const [user, data] of Object.entries(latestUsers)) {
-                const badges = document.querySelectorAll(`[data-user-timer="${CSS.escape(user)}"]`);
+        function updateUserTimersInPlace() {
+            for (const [username, data] of Object.entries(latestUsers)) {
+                const pills = document.querySelectorAll(`[data-user-timer="${CSS.escape(username)}"]`);
                 const hasTimer = data.pomoRemaining !== null && data.pomoRemaining > 0;
-                const icon = data.pomoPaused ? '⏸️' : '⏳';
-
-                badges.forEach(badge => {
+                pills.forEach((pill) => {
                     if (hasTimer) {
-                        badge.style.display = '';
-                        badge.textContent = `${icon} ${formatTime(data.pomoRemaining)}`;
-                    } else {
-                        badge.style.display = 'none';
+                        pill.textContent = `${formatTime(data.pomoRemaining)} ${data.pomoPaused ? '⏸️' : '❤️'}`;
                     }
                 });
             }
         }
 
-        function renderTasks(forceRebuild = false) {
-            const entries = Object.entries(latestUsers).filter(
-                ([_, u]) => u.active || (u.completed && u.completed.length > 0)
+        // ==========================================
+        // ANIMATED FADE-IN / FADE-OUT POPUP CARDS
+        // ==========================================
+        function showCardWithFade(cardEl, durationMs, timeoutRefSetter) {
+            cardEl.style.display = 'block';
+            // Force browser reflow so CSS transition animates smoothly from opacity 0 -> 1
+            void cardEl.offsetWidth;
+            cardEl.classList.add('is-visible');
+
+            timeoutRefSetter(
+                setTimeout(() => {
+                    cardEl.classList.remove('is-visible');
+                    setTimeout(() => {
+                        if (!cardEl.classList.contains('is-visible')) {
+                            cardEl.style.display = 'none';
+                        }
+                    }, 460);
+                }, durationMs)
             );
-
-            // Build a signature of everything except the ticking seconds
-            const signature = JSON.stringify(
-                entries.map(([user, u]) => ({
-                    user,
-                    isBroadcaster: u.isBroadcaster,
-                    active: u.active,
-                    completed: u.completed,
-                    backlogLen: u.backlog ? u.backlog.length : 0,
-                    project: u.project,
-                    hasTimer: u.pomoRemaining !== null && u.pomoRemaining > 0,
-                    pomoPaused: u.pomoPaused
-                }))
-            );
-
-            // If only timer seconds changed, update badges without touching the scrolling DOM
-            if (!forceRebuild && signature === lastStructureSignature) {
-                updateTimersInPlace();
-                return;
-            }
-            lastStructureSignature = signature;
-
-            document.getElementById('task-count').textContent = `${entries.length} active`;
-
-            const broadcasterEntries = entries.filter(([_, u]) => u.isBroadcaster);
-            const viewerEntries = entries.filter(([_, u]) => !u.isBroadcaster);
-
-            // 1. Render Pinned Broadcaster Task(s)
-            const pinnedEl = document.getElementById('pinned-broadcaster');
-            pinnedEl.innerHTML = broadcasterEntries
-                .map(([user, data]) => buildUserCardHTML(user, data, true))
-                .join('');
-
-            // 2. Render Viewer Tasks (Static if <= 4, Seamless Infinite Scroll if > 4)
-            const viewportEl = document.getElementById('viewer-scroll-viewport');
-            const trackEl = document.getElementById('viewer-scroll-track');
-
-            const viewerCardsHTML = viewerEntries
-                .map(([user, data]) => buildUserCardHTML(user, data, false))
-                .join('');
-
-            if (viewerEntries.length > MAX_STATIC_VIEWERS) {
-                // Duplicate list so -50% translateY creates a seamless continuous loop
-                trackEl.innerHTML = viewerCardsHTML + viewerCardsHTML;
-                const durationSec = Math.max(14, viewerEntries.length * 4);
-                trackEl.style.setProperty('--scroll-duration', `${durationSec}s`);
-                viewportEl.classList.add('is-scrolling');
-            } else {
-                trackEl.innerHTML = viewerCardsHTML;
-                viewportEl.classList.remove('is-scrolling');
-            }
         }
 
-        socket.on('state_update', ({ users, streamPomo, currentTheme, isStreamLive }) => {
-            latestUsers = users;
-            document.body.className = `theme-${currentTheme}`;
-            updatePomoUI(streamPomo, isStreamLive);
-            renderTasks(true);
+        socket.on('user_popup', ({ username, actionLabel, active, backlog }) => {
+            const userCard = document.getElementById('user-popup-card');
+            const helpCard = document.getElementById('help-popup-card');
+
+            document.getElementById('popup-card-title').textContent = 'My Tasks';
+            document.getElementById('popup-card-user').textContent = `${username} • ${actionLabel}`;
+
+            const activeEl = document.getElementById('popup-active-task');
+            if (active && !active.done) {
+                activeEl.innerHTML = `<span>⚡</span><span>${escapeHTML(active.text)}</span>`;
+            } else if (active && active.done) {
+                activeEl.innerHTML = `<span>✓</span><span style="text-decoration:line-through;opacity:0.75;">${escapeHTML(active.text)}</span>`;
+            } else {
+                activeEl.innerHTML = `<span>✨</span><span style="opacity:0.65;">No active task</span>`;
+            }
+
+            // Build backlog slots (shows actual queued tasks + subtle "none" slots up to 6 rows)
+            const backlogListEl = document.getElementById('popup-backlog-list');
+            const items = backlog || [];
+            const totalSlots = Math.max(6, items.length);
+            let backlogHTML = '';
+
+            for (let i = 0; i < totalSlots; i++) {
+                if (i < items.length) {
+                    backlogHTML += `
+                        <div class="backlog-item">
+                            <span class="backlog-dot"></span>
+                            <span>${escapeHTML(items[i])}</span>
+                        </div>
+                    `;
+                } else {
+                    backlogHTML += `
+                        <div class="backlog-item is-placeholder">
+                            <span class="backlog-dot"></span>
+                            <span>none</span>
+                        </div>
+                    `;
+                }
+            }
+            backlogListEl.innerHTML = backlogHTML;
+
+            if (userPopupTimeout) clearTimeout(userPopupTimeout);
+            showCardWithFade(userCard, 7000, (t) => (userPopupTimeout = t));
+
+            // Also briefly show the "Use the Task List" guide beside it when someone adds/starts tasks
+            if (helpPopupTimeout) clearTimeout(helpPopupTimeout);
+            showCardWithFade(helpCard, 7000, (t) => (helpPopupTimeout = t));
         });
 
-        socket.on('pomo_tick', ({ streamPomo, users, isStreamLive }) => {
+        socket.on('help_popup', () => {
+            const helpCard = document.getElementById('help-popup-card');
+            if (helpPopupTimeout) clearTimeout(helpPopupTimeout);
+            showCardWithFade(helpCard, 9000, (t) => (helpPopupTimeout = t));
+        });
+
+        // ==========================================
+        // SOCKET STATE LISTENERS
+        // ==========================================
+        socket.on('state_update', ({ users, streamPomo, currentTheme }) => {
             latestUsers = users;
-            updatePomoUI(streamPomo, isStreamLive);
-            renderTasks(false);
+            document.body.className = `theme-${currentTheme || 'glass'}`;
+            if (widgetMode === 'tasks') document.body.classList.add('only-tasks');
+            if (widgetMode === 'popup') document.body.classList.add('only-popup');
+            if (widgetMode === 'pomo') document.body.classList.add('only-pomo');
+
+            updatePomoUI(streamPomo);
+            renderTaskList(true);
+        });
+
+        socket.on('pomo_tick', ({ streamPomo, users }) => {
+            latestUsers = users;
+            updatePomoUI(streamPomo);
+            renderTaskList(false);
         });
     </script>
 </body>
