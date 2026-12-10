@@ -10,120 +10,96 @@ const io = new Server(server);
 
 app.use(express.static('public'));
 
+// Health-check endpoint for Uptime monitors & self-ping
 app.get('/health', (req, res) => {
-  res.status(200).send('OK - SuperSourBot is awake!');
+  res.status(200).send('OK - Super_Sour_Bot is awake!');
 });
+
+// ==========================================
+// CONFIGURATION & LIMITS
+// ==========================================
+const MAX_TASK_LENGTH = 100;
+const MAX_BACKLOG_ITEMS = 10;
+const COMPLETED_FADE_MS = 10 * 60 * 1000; // 10 minutes
+const IDLE_REMOVE_MS = 30 * 60 * 1000;    // 30 minutes
+const VALID_THEMES = ['cozy', 'cyberpunk', 'minimal', 'minimal2', 'retro'];
 
 // ==========================================
 // STATE MANAGEMENT
 // ==========================================
+// Keyed by display username:
+// {
+//   active: { text: string } | null,
+//   completed: [{ text: string, completedAt: number }],
+//   completedCount: number,
+//   backlog: string[],
+//   project: string,
+//   pomoRemaining: number | null, // seconds
+//   pomoPaused: boolean,
+//   lastActivity: number
+// }
 const users = {};
 
-// Stream-wide Pomodoro State (Broadcaster Controlled)
 const streamPomo = {
   running: false,
-  mode: 'work', // 'work' or 'break'
-  remainingSeconds: 0,
-  totalSeconds: 25 * 60,
+  mode: 'work', // 'work' | 'break'
+  remainingSeconds: 25 * 60,
   workDuration: 25 * 60,
-  breakDuration: 5 * 60,
-  currentCycle: 1,
-  totalCycles: 4
+  breakDuration: 5 * 60
 };
 
-let isStreamLive = false;
-let currentTheme = 'glass'; // Default: 'glass' (Super Sweet frosted look), plus 'cozy', 'cyberpunk', 'minimal', 'retro'
-const VALID_THEMES = ['glass', 'cozy', 'cyberpunk', 'minimal', 'retro'];
+const settings = {
+  theme: 'cozy',
+  timerHidden: false, // true = gaming mode (timer collapsed + transparent bg)
+  soundEnabled: true,
+  quietMode: false
+};
 
-const CHANNEL = (process.env.TWITCH_CHANNEL || '').trim().toLowerCase();
-
-function ensureUser(username, isBroadcaster = false) {
+function ensureUser(username) {
   if (!users[username]) {
     users[username] = {
       active: null,
       completed: [],
+      completedCount: 0,
       backlog: [],
+      project: '',
       pomoRemaining: null,
       pomoPaused: false,
-      isBroadcaster: isBroadcaster || username.toLowerCase() === CHANNEL,
-      updatedAt: Date.now()
+      lastActivity: Date.now()
     };
   } else {
-    if (isBroadcaster) users[username].isBroadcaster = true;
-    users[username].updatedAt = Date.now();
+    users[username].lastActivity = Date.now();
   }
   return users[username];
 }
 
-function resetStreamPomo() {
-  streamPomo.running = false;
-  streamPomo.mode = 'work';
-  streamPomo.remainingSeconds = 0;
-  streamPomo.totalSeconds = streamPomo.workDuration;
-  streamPomo.currentCycle = 1;
+function findUserKey(targetName) {
+  const clean = targetName.replace(/^@/, '').trim().toLowerCase();
+  return Object.keys(users).find(k => k.toLowerCase() === clean) || null;
+}
+
+function sanitizeTasks(rawText) {
+  return rawText
+    .split(';')
+    .map(s => s.trim())
+    .filter(Boolean)
+    .map(s => (s.length > MAX_TASK_LENGTH ? s.slice(0, MAX_TASK_LENGTH - 1) + '…' : s));
 }
 
 function broadcastState() {
-  io.emit('state_update', { users, streamPomo, currentTheme, isStreamLive });
+  io.emit('state_update', { users, streamPomo, settings });
 }
 
-// Triggers the smooth bottom-left pop-up toast card on the OBS overlay
-function triggerUserPopup(username, actionLabel = 'My Tasks') {
-  const user = users[username];
-  if (!user) return;
-  io.emit('user_popup', {
-    username,
-    actionLabel,
-    active: user.active,
-    backlog: user.backlog,
-    completedCount: user.completed.length,
-    pomoRemaining: user.pomoRemaining
-  });
+function emitSound(type) {
+  if (settings.soundEnabled) {
+    io.emit('play_sound', type);
+  }
 }
-
-function triggerHelpPopup() {
-  io.emit('help_popup');
-}
-
-// ==========================================
-// TWITCH LIVE STATUS CHECKER
-// ==========================================
-function checkStreamStatus() {
-  if (!CHANNEL) return;
-
-  https
-    .get(`https://decapi.me/twitch/uptime/${encodeURIComponent(CHANNEL)}`, (res) => {
-      let body = '';
-      res.on('data', (chunk) => (body += chunk));
-      res.on('end', () => {
-        const text = body.trim().toLowerCase();
-        const liveNow =
-          text.length > 0 &&
-          !text.includes('offline') &&
-          !text.includes('unable') &&
-          !text.includes('error');
-
-        if (liveNow !== isStreamLive) {
-          isStreamLive = liveNow;
-          console.log(`Stream status changed: ${isStreamLive ? 'LIVE' : 'OFFLINE'}`);
-          if (!isStreamLive) {
-            resetStreamPomo();
-          }
-          broadcastState();
-        }
-      });
-    })
-    .on('error', (err) => {
-      console.error('Stream status check error:', err.message);
-    });
-}
-
-checkStreamStatus();
-setInterval(checkStreamStatus, 45 * 1000);
 
 // ==========================================
 // TWITCH CHAT CONNECTION
 // ==========================================
+const CHANNEL = (process.env.TWITCH_CHANNEL || '').trim().toLowerCase();
 const client = new tmi.Client({
   options: { debug: false },
   identity: {
@@ -136,8 +112,14 @@ const client = new tmi.Client({
 client.connect().catch(console.error);
 
 client.on('connected', () => {
-  console.log(`SuperSourBot connected to Twitch IRC! Joined channel: "${CHANNEL}"`);
+  console.log(`Connected to Twitch IRC! Joined channel: "${CHANNEL}"`);
 });
+
+function say(channel, message, important = false) {
+  if (!settings.quietMode || important) {
+    client.say(channel, message);
+  }
+}
 
 client.on('message', (channel, tags, message, self) => {
   if (self) return;
@@ -146,463 +128,597 @@ client.on('message', (channel, tags, message, self) => {
   const isBroadcaster =
     tags.badges?.broadcaster === '1' ||
     (tags.username && tags.username.toLowerCase() === CHANNEL);
+  const isMod = Boolean(tags.mod) || isBroadcaster;
 
   const msg = message.trim();
-  const [rawCmd, ...args] = msg.split(' ');
-  const cmd = rawCmd.toLowerCase();
-  const argText = args.join(' ').trim();
+  if (!msg.startsWith('!')) return;
 
-  // ------------------------------------------
-  // 0. HELP COMMAND (!help, !sour help, !pomo help)
-  // ------------------------------------------
+  let [rawCmd, ...args] = msg.split(/\s+/);
+  let cmd = rawCmd.toLowerCase();
+  let argText = args.join(' ').trim();
+
+  // Support "!sour help" and "!sour pomo <mins> [task]"
+  if (cmd === '!sour' && args.length > 0) {
+    const sub = args[0].toLowerCase();
+    if (sub === 'help') {
+      cmd = '!help';
+      args = args.slice(1);
+      argText = args.join(' ').trim();
+    } else if (sub === 'pomo') {
+      cmd = '!pomo';
+      args = args.slice(1);
+      argText = args.join(' ').trim();
+    }
+  }
+
+  // ==========================================
+  // 1. HELP COMMAND (!help | !sour help | !pomo help)
+  // ==========================================
   if (
+    cmd === '!help' ||
     cmd === '!taskhelp' ||
-    ((cmd === '!sour' || cmd === '!pomo' || cmd === '!help') &&
-      (!argText || argText.toLowerCase() === 'help'))
+    (cmd === '!pomo' && argText.toLowerCase() === 'help')
   ) {
-    triggerHelpPopup();
-    client.say(
+    io.emit('show_help');
+    say(
       channel,
-      `@${username} ✨ SuperSourBot Commands — Simple: !task <task>, !done | Advanced: !now <task>, !later <task>, !backlog, !next, !edit <task>, !remove, !clear | Timer: !sour pomo <mins>`
+      `@${username} 📋 Tasks: !task <text> | !now <text> | !later / !soon <text> | !backlog | !pick <#> | !edit <text> | !done | !skip | !remove [#] | !clear [done] || ⏳ Timers: !pomo <mins> [task] | !add_time <mins> | !pause | !play`,
+      true
     );
     return;
   }
 
-  // ------------------------------------------
-  // 1. !task <text> (Super Sweet behavior: sets active if empty, otherwise adds to backlog)
-  // ------------------------------------------
+  // ==========================================
+  // 2. ADD TASK (!task) — Active if free, else backlog
+  // ==========================================
   if (cmd === '!task' && argText) {
-    const user = ensureUser(username, isBroadcaster);
-    const parts = argText.split(';').map((s) => s.trim()).filter(Boolean);
+    const user = ensureUser(username);
+    const parts = sanitizeTasks(argText);
+    if (parts.length === 0) return;
 
-    if (!user.active || user.active.done) {
-      user.active = { text: parts[0], done: false };
-      if (parts.length > 1) {
-        user.backlog.push(...parts.slice(1));
+    const addedActive = !user.active;
+    let firstActiveText = '';
+    if (addedActive) {
+      firstActiveText = parts.shift();
+      user.active = { text: firstActiveText };
+    }
+
+    let queuedCount = 0;
+    let hitLimit = false;
+    for (const item of parts) {
+      if (user.backlog.length < MAX_BACKLOG_ITEMS) {
+        user.backlog.push(item);
+        queuedCount++;
+      } else {
+        hitLimit = true;
       }
-      broadcastState();
-      triggerUserPopup(username, 'Task Added');
-      client.say(channel, `✨ @${username} added task: "${user.active.text}"`);
-    } else {
-      user.backlog.push(...parts);
-      broadcastState();
-      triggerUserPopup(username, 'Added to Backlog');
-      client.say(
+    }
+
+    broadcastState();
+
+    if (hitLimit) {
+      say(
         channel,
-        `📝 @${username} queued "${parts.join(', ')}" in backlog! (${user.backlog.length} waiting)`
+        `⚠️ @${username}, backlog is capped at ${MAX_BACKLOG_ITEMS} tasks! Some items weren't added.`,
+        true
+      );
+    } else if (addedActive && queuedCount > 0) {
+      say(channel, `✨ @${username} started "${firstActiveText}" and queued ${queuedCount} task(s)!`);
+    } else if (addedActive) {
+      say(channel, `✨ @${username} added task: "${firstActiveText}"`);
+    } else {
+      say(
+        channel,
+        `📝 @${username} queued ${queuedCount === 1 ? `"${parts[0]}"` : `${queuedCount} tasks`} in backlog! (${user.backlog.length} waiting)`
       );
     }
   }
 
-  // ------------------------------------------
-  // 2. !now <text> (Immediately sets active task; moves current active to top of backlog)
-  // ------------------------------------------
+  // ==========================================
+  // 3. SET IMMEDIATE ACTIVE TASK (!now)
+  // ==========================================
   else if (cmd === '!now' && argText) {
-    const user = ensureUser(username, isBroadcaster);
-    const parts = argText.split(';').map((s) => s.trim()).filter(Boolean);
+    const user = ensureUser(username);
+    const parts = sanitizeTasks(argText);
+    if (parts.length === 0) return;
 
-    if (user.active && !user.active.done) {
-      user.backlog.unshift(user.active.text);
+    if (user.active) {
+      if (user.backlog.length < MAX_BACKLOG_ITEMS) {
+        user.backlog.unshift(user.active.text);
+      } else {
+        say(
+          channel,
+          `⚠️ @${username}, your backlog is full (${MAX_BACKLOG_ITEMS} max). Remove or finish a task before using !now.`,
+          true
+        );
+        return;
+      }
     }
-    user.active = { text: parts[0], done: false };
-    if (parts.length > 1) {
-      user.backlog.push(...parts.slice(1));
+
+    user.active = { text: parts[0] };
+    for (const item of parts.slice(1)) {
+      if (user.backlog.length < MAX_BACKLOG_ITEMS) {
+        user.backlog.push(item);
+      }
     }
+
     broadcastState();
-    triggerUserPopup(username, 'Active Task Updated');
-    client.say(channel, `⚡ @${username} is now working on: "${user.active.text}"`);
+    say(channel, `⚡ @${username} switched active task to: "${user.active.text}"`);
   }
 
-  // ------------------------------------------
-  // 3. !later <text> / !soon <text> (Adds task(s) to backlog)
-  // ------------------------------------------
+  // ==========================================
+  // 4. QUEUE TASKS (!later / !soon)
+  // ==========================================
   else if ((cmd === '!later' || cmd === '!soon') && argText) {
-    const user = ensureUser(username, isBroadcaster);
-    const parts = argText.split(';').map((s) => s.trim()).filter(Boolean);
+    const user = ensureUser(username);
+    const parts = sanitizeTasks(argText);
+    if (parts.length === 0) return;
+
+    const availableSlots = MAX_BACKLOG_ITEMS - user.backlog.length;
+    if (availableSlots <= 0) {
+      say(
+        channel,
+        `⚠️ @${username}, your backlog is full (${MAX_BACKLOG_ITEMS} max)! Finish or !remove a task first.`,
+        true
+      );
+      return;
+    }
+
+    const toAdd = parts.slice(0, availableSlots);
+    const hitLimit = parts.length > availableSlots;
 
     if (cmd === '!later') {
-      user.backlog.push(...parts);
+      user.backlog.push(...toAdd);
     } else {
-      user.backlog.unshift(...parts);
+      user.backlog.unshift(...toAdd);
     }
 
-    if (!user.active || user.active.done) {
-      user.active = { text: user.backlog.shift(), done: false };
+    if (!user.active && user.backlog.length > 0) {
+      user.active = { text: user.backlog.shift() };
     }
+
     broadcastState();
-    triggerUserPopup(username, 'Backlog Updated');
-    client.say(
-      channel,
-      `📌 @${username} added ${parts.length} task(s) to backlog! (${user.backlog.length} queued)`
-    );
+    if (hitLimit) {
+      say(channel, `⚠️ @${username} added ${toAdd.length} task(s), reaching the ${MAX_BACKLOG_ITEMS}-task backlog cap.`, true);
+    } else {
+      say(channel, `📝 @${username} queued ${toAdd.length} task(s)! (${user.backlog.length} in backlog)`);
+    }
   }
 
-  // ------------------------------------------
-  // 4. !backlog / !queue (Shows active + backlog in chat AND pops up "My Tasks" card on overlay)
-  // ------------------------------------------
+  // ==========================================
+  // 5. EDIT / RENAME ACTIVE TASK (!edit / !rename)
+  // ==========================================
+  else if ((cmd === '!edit' || cmd === '!rename') && argText) {
+    const user = users[username];
+    if (user && user.active) {
+      user.lastActivity = Date.now();
+      const updated = argText.length > MAX_TASK_LENGTH
+        ? argText.slice(0, MAX_TASK_LENGTH - 1) + '…'
+        : argText;
+      user.active.text = updated;
+      broadcastState();
+      say(channel, `✏️ @${username} updated active task to: "${updated}"`);
+    } else {
+      say(channel, `@${username}, you don't have an active task to edit! Use !task <text> first.`, true);
+    }
+  }
+
+  // ==========================================
+  // 6. VIEW BACKLOG & HIGHLIGHT CARD (!backlog / !queue)
+  // ==========================================
   else if (cmd === '!backlog' || cmd === '!queue') {
     const user = users[username];
     if (!user || (!user.active && user.backlog.length === 0)) {
-      client.say(channel, `@${username}, your task list is empty! Use !task <text> to add one.`);
+      say(channel, `@${username}, your task list is empty! Use !task <text> to add one.`, true);
     } else {
-      triggerUserPopup(username, 'My Tasks');
-      const currentStr = user.active
-        ? `Active: "${user.active.text}"${user.active.done ? ' ✓' : ''}`
-        : 'Active: None';
-      const backlogStr =
-        user.backlog.length > 0
-          ? `Backlog: ` + user.backlog.map((t, i) => `${i + 1}. ${t}`).join(' | ')
-          : 'Backlog: Empty';
-      client.say(channel, `📋 @${username} — ${currentStr} || ${backlogStr}`);
+      user.lastActivity = Date.now();
+      io.emit('highlight_user', username);
+      const currentStr = user.active ? `Active: "${user.active.text}"` : 'Active: None';
+      const queueStr = user.backlog.length > 0
+        ? 'Backlog: ' + user.backlog.map((t, i) => `${i + 1}. ${t}`).join(' | ')
+        : 'Backlog: Empty';
+      say(channel, `📋 @${username} — ${currentStr} || ${queueStr}`, true);
     }
   }
 
-  // ------------------------------------------
-  // 5. !done (Completes current task, logs ✓ on main list, promotes next backlog item)
-  // ------------------------------------------
-  else if (cmd === '!done') {
-    const user = users[username];
-    if (!user || !user.active || user.active.done) {
-      client.say(channel, `@${username}, you don't have an active task to complete!`);
-      return;
-    }
-
-    const finishedText = user.active.text;
-    user.completed.push(finishedText);
-    if (user.completed.length > 4) user.completed.shift();
-
-    if (user.backlog.length > 0) {
-      const nextTask = user.backlog.shift();
-      user.active = { text: nextTask, done: false };
-      broadcastState();
-      triggerUserPopup(username, 'Task Completed!');
-      client.say(
-        channel,
-        `🎉 @${username} completed "${finishedText}"! Up next: "${nextTask}"`
-      );
-    } else {
-      user.active = { text: finishedText, done: true };
-      broadcastState();
-      triggerUserPopup(username, 'All Tasks Done!');
-      client.say(
-        channel,
-        `🎉 @${username} completed "${finishedText}"! Backlog is empty.`
-      );
-    }
-  }
-
-  // ------------------------------------------
-  // 6. !next / !skip (Moves to next backlog task without checking off current)
-  // ------------------------------------------
-  else if (cmd === '!next' || cmd === '!skip') {
-    const user = users[username];
-    if (!user || !user.active) {
-      client.say(channel, `@${username}, you don't have an active task to skip!`);
-      return;
-    }
-
-    const skippedText = user.active.text;
-    if (user.backlog.length > 0) {
-      const nextTask = user.backlog.shift();
-      user.active = { text: nextTask, done: false };
-      broadcastState();
-      triggerUserPopup(username, 'Next Task');
-      client.say(channel, `⏭️ @${username} moved from "${skippedText}" to "${nextTask}"`);
-    } else {
-      user.active = null;
-      broadcastState();
-      triggerUserPopup(username, 'Task Skipped');
-      client.say(channel, `⏭️ @${username} cleared "${skippedText}". Backlog is empty!`);
-    }
-  }
-
-  // ------------------------------------------
-  // 7. !edit <text> / !rename <text> (Edits active task)
-  // ------------------------------------------
-  else if ((cmd === '!edit' || cmd === '!rename') && argText) {
-    const user = ensureUser(username, isBroadcaster);
-    if (user.active && !user.active.done) {
-      user.active.text = argText;
-      broadcastState();
-      triggerUserPopup(username, 'Task Edited');
-      client.say(channel, `✏️ @${username} updated active task to: "${argText}"`);
-    } else {
-      user.active = { text: argText, done: false };
-      broadcastState();
-      triggerUserPopup(username, 'Task Added');
-      client.say(channel, `✨ @${username} set active task to: "${argText}"`);
-    }
-  }
-
-  // ------------------------------------------
-  // 8. !pick <#> / !settask <#> (Promotes a numbered backlog task to active)
-  // ------------------------------------------
+  // ==========================================
+  // 7. PICK TASK BY NUMBER (!pick <#> / !settask <#>)
+  // ==========================================
   else if ((cmd === '!pick' || cmd === '!settask') && argText) {
-    const user = ensureUser(username, isBroadcaster);
+    const user = users[username];
     const index = parseInt(argText, 10) - 1;
-    if (isNaN(index) || index < 0 || index >= user.backlog.length) {
-      client.say(channel, `@${username}, invalid backlog number! Type !backlog to see your list.`);
+    if (!user || isNaN(index) || index < 0 || index >= user.backlog.length) {
+      say(channel, `@${username}, invalid backlog number! Type !backlog to see your numbered tasks.`, true);
     } else {
+      user.lastActivity = Date.now();
       const chosenTask = user.backlog.splice(index, 1)[0];
-      if (user.active && !user.active.done) {
+      if (user.active) {
         user.backlog.unshift(user.active.text);
       }
-      user.active = { text: chosenTask, done: false };
+      user.active = { text: chosenTask };
       broadcastState();
-      triggerUserPopup(username, 'Switched Active Task');
-      client.say(channel, `⚡ @${username} switched active task to: "${chosenTask}"!`);
+      say(channel, `🎯 @${username} switched active task to: "${chosenTask}"!`);
     }
   }
 
-  // ------------------------------------------
-  // 9. !remove [#] (Removes active task or numbered backlog task)
-  // ------------------------------------------
+  // ==========================================
+  // 8. COMPLETE TASK (!done) — Clears personal timer
+  // ==========================================
+  else if (cmd === '!done') {
+    const user = users[username];
+    if (!user || !user.active) {
+      say(channel, `@${username}, you don't have an active task right now!`, true);
+      return;
+    }
+
+    user.lastActivity = Date.now();
+    const finishedText = user.active.text;
+    user.completed.push({ text: finishedText, completedAt: Date.now() });
+    if (user.completed.length > 3) user.completed.shift();
+    user.completedCount++;
+
+    // Clear personal timer so next task starts fresh
+    user.pomoRemaining = null;
+    user.pomoPaused = false;
+
+    if (user.backlog.length > 0) {
+      const nextTask = user.backlog.shift();
+      user.active = { text: nextTask };
+      say(channel, `🎉 @${username} completed "${finishedText}"! Now working on: "${nextTask}"`);
+    } else {
+      user.active = null;
+      say(channel, `🎉 @${username} completed "${finishedText}"! Backlog is empty.`);
+    }
+
+    emitSound('done');
+    broadcastState();
+  }
+
+  // ==========================================
+  // 9. SKIP TASK (!skip / !next) — Moves active to end of backlog & clears timer
+  // ==========================================
+  else if (cmd === '!skip' || cmd === '!next') {
+    const user = users[username];
+    if (!user || !user.active) {
+      say(channel, `@${username}, you don't have an active task to skip!`, true);
+      return;
+    }
+
+    user.lastActivity = Date.now();
+    if (user.backlog.length > 0) {
+      const skippedText = user.active.text;
+      const nextTask = user.backlog.shift();
+      user.backlog.push(skippedText);
+      user.active = { text: nextTask };
+      // Clear personal timer so next task starts fresh
+      user.pomoRemaining = null;
+      user.pomoPaused = false;
+      broadcastState();
+      say(channel, `⏭️ @${username} moved "${skippedText}" to backlog. Now working on: "${nextTask}"`);
+    } else {
+      say(
+        channel,
+        `@${username}, your backlog is empty so there's nothing else to skip to! Use !remove to delete "${user.active.text}".`,
+        true
+      );
+    }
+  }
+
+  // ==========================================
+  // 10. REMOVE ACTIVE OR NUMBERED BACKLOG (!remove [#])
+  // ==========================================
   else if (cmd === '!remove') {
     const user = users[username];
     if (!user) return;
+    user.lastActivity = Date.now();
 
     if (!argText) {
       if (user.active) {
         const removed = user.active.text;
-        user.active =
-          user.backlog.length > 0 ? { text: user.backlog.shift(), done: false } : null;
+        user.pomoRemaining = null;
+        user.pomoPaused = false;
+        user.active = user.backlog.length > 0 ? { text: user.backlog.shift() } : null;
         broadcastState();
-        triggerUserPopup(username, 'Task Removed');
-        client.say(
+        say(
           channel,
           user.active
-            ? `🗑️ @${username} removed "${removed}". Next: "${user.active.text}"`
-            : `🗑️ @${username} removed "${removed}".`
+            ? `🗑️ @${username} removed "${removed}". Next up: "${user.active.text}"`
+            : `🗑️ @${username} removed active task "${removed}".`
         );
+      } else {
+        say(channel, `@${username}, you have no active task to remove.`, true);
       }
     } else {
       const index = parseInt(argText, 10) - 1;
       if (isNaN(index) || index < 0 || index >= user.backlog.length) {
-        client.say(channel, `@${username}, invalid backlog number! Use !backlog to check.`);
+        say(channel, `@${username}, invalid backlog number! Use !backlog to check your list.`, true);
       } else {
         const removed = user.backlog.splice(index, 1)[0];
         broadcastState();
-        triggerUserPopup(username, 'Backlog Item Removed');
-        client.say(channel, `🗑️ @${username} removed backlog #${index + 1} ("${removed}").`);
+        say(channel, `🗑️ @${username} removed #${index + 1} ("${removed}") from their backlog.`);
       }
     }
   }
 
-  // ------------------------------------------
-  // 10. !clear [done|all]
-  // ------------------------------------------
+  // ==========================================
+  // 11. CLEAR ALL OR COMPLETED (!clear / !clear done)
+  // ==========================================
   else if (cmd === '!clear') {
-    const subCmd = argText.toLowerCase();
+    const user = users[username];
+    if (!user) return;
 
-    if (subCmd === 'all' && isBroadcaster) {
-      for (const key of Object.keys(users)) {
-        delete users[key];
-      }
-      resetStreamPomo();
+    if (argText.toLowerCase() === 'done') {
+      user.lastActivity = Date.now();
+      user.completed = [];
       broadcastState();
-      client.say(channel, `🧹 @${username} cleared the entire task board!`);
-      return;
-    }
-
-    if (subCmd === 'done') {
-      const user = users[username];
-      if (user) {
-        user.completed = [];
-        if (user.active && user.active.done) user.active = null;
-        broadcastState();
-        triggerUserPopup(username, 'Cleared Completed');
-        client.say(channel, `🧹 @${username} cleared their completed tasks.`);
-      }
-      return;
-    }
-
-    if (users[username]) {
+      say(channel, `🧹 @${username} cleared their completed tasks.`);
+    } else {
       delete users[username];
       broadcastState();
-      io.emit('user_cleared', { username });
-      client.say(channel, `🧹 @${username} cleared all their tasks.`);
+      say(channel, `🧹 @${username} cleared all tasks, backlog, and timers.`);
     }
   }
 
-  // ------------------------------------------
-  // 11. PERSONAL TIMER: !sour pomo <mins> [task] OR !pomo <mins> [task]
-  // ------------------------------------------
-  else if (
-    (cmd === '!pomo' && argText) ||
-    (cmd === '!sour' && args[0] && args[0].toLowerCase() === 'pomo')
-  ) {
-    const timerArgs = cmd === '!sour' ? args.slice(1) : args;
-    const minutes = timerArgs[0] ? parseInt(timerArgs[0], 10) : 25;
-    const customTask = timerArgs.slice(1).join(' ').trim();
+  // ==========================================
+  // 12. PROJECT TAG (!project [name])
+  // ==========================================
+  else if (cmd === '!project') {
+    const user = ensureUser(username);
+    user.project = argText.slice(0, 24);
+    broadcastState();
+    say(
+      channel,
+      user.project ? `@${username} set project tag to [${user.project}]` : `@${username} cleared project tag.`
+    );
+  }
 
+  // ==========================================
+  // 13. PERSONAL TIMER (!pomo / !sour pomo / !add_time / !pause / !play)
+  // ==========================================
+  else if (cmd === '!pomo' && argText) {
+    const [minStr, ...taskWords] = argText.split(/\s+/);
+    const minutes = parseInt(minStr, 10);
     if (!isNaN(minutes) && minutes > 0 && minutes <= 240) {
-      const user = ensureUser(username, isBroadcaster);
+      const user = ensureUser(username);
       user.pomoRemaining = minutes * 60;
       user.pomoPaused = false;
 
+      const customTask = taskWords.join(' ').trim();
       if (customTask) {
-        if (user.active && !user.active.done) {
-          user.backlog.unshift(user.active.text);
-        }
-        user.active = { text: customTask, done: false };
-      } else if (!user.active || user.active.done) {
-        user.active = { text: 'Focus Session', done: false };
+        const clean = customTask.length > MAX_TASK_LENGTH
+          ? customTask.slice(0, MAX_TASK_LENGTH - 1) + '…'
+          : customTask;
+        user.active = { text: clean };
+      } else if (!user.active) {
+        user.active = { text: 'Focus Session' };
       }
+
       broadcastState();
-      triggerUserPopup(username, `Timer Started (${minutes}m)`);
-      client.say(
-        channel,
-        `❤️ @${username} started a ${minutes}m timer for "${user.active.text}"!`
-      );
+      say(channel, `⏳ @${username} started a ${minutes}m timer for "${user.active.text}"!`);
     } else {
-      client.say(channel, `@${username}, use "!sour pomo <minutes> [task]" (1–240 mins).`);
+      say(channel, `@${username}, use "!pomo <1-240> [task]" or "!help" for commands.`, true);
     }
   }
 
-  // ------------------------------------------
-  // 12. !add_time <mins>, !pause, !play
-  // ------------------------------------------
   else if (cmd === '!add_time' && argText) {
-    const minutes = parseInt(argText.split(' ')[0], 10);
+    const minutes = parseInt(argText.split(/\s+/)[0], 10);
     if (!isNaN(minutes) && minutes > 0 && minutes <= 240) {
-      const user = ensureUser(username, isBroadcaster);
-      if (!user.active) user.active = { text: 'Focus Session', done: false };
-      user.active.done = false;
+      const user = ensureUser(username);
+      if (!user.active) user.active = { text: 'Focus Session' };
       user.pomoRemaining = (user.pomoRemaining || 0) + minutes * 60;
       user.pomoPaused = false;
       broadcastState();
-      triggerUserPopup(username, `+${minutes}m Added`);
-      client.say(
+      say(
         channel,
-        `⏳ @${username} added ${minutes}m! (${Math.ceil(user.pomoRemaining / 60)}m total)`
+        `⏳ @${username} added ${minutes}m to "${user.active.text}" (${Math.ceil(user.pomoRemaining / 60)}m left).`
       );
+    } else {
+      say(channel, `@${username}, specify valid minutes (e.g., !add_time 15).`, true);
     }
-  } else if (cmd === '!pause') {
+  }
+
+  else if (cmd === '!pause') {
     const user = users[username];
     if (user && user.pomoRemaining && !user.pomoPaused) {
+      user.lastActivity = Date.now();
       user.pomoPaused = true;
       broadcastState();
-      client.say(channel, `⏸️ @${username} paused their personal timer.`);
+      say(channel, `⏸️ @${username} paused their personal timer.`);
     }
-  } else if (cmd === '!play' || cmd === '!resume') {
+  }
+
+  else if (cmd === '!play' || cmd === '!resume' || cmd === '!unpause') {
     const user = users[username];
     if (user && user.pomoRemaining && user.pomoPaused) {
+      user.lastActivity = Date.now();
       user.pomoPaused = false;
       broadcastState();
-      client.say(channel, `▶️ @${username} resumed their personal timer!`);
+      say(channel, `▶️ @${username} resumed their personal timer.`);
     }
   }
 
   // ==========================================
-  // BROADCASTER-ONLY STREAM POMODORO & THEME CONTROLS
+  // 14. MODERATION COMMAND (!modclear @username)
+  // ==========================================
+  else if (cmd === '!modclear' && isMod && argText) {
+    const targetKey = findUserKey(argText.split(/\s+/)[0]);
+    if (targetKey) {
+      delete users[targetKey];
+      broadcastState();
+      say(channel, `🛡️ Cleared ${targetKey}'s tasks from the board.`, true);
+    } else {
+      say(channel, `@${username}, no active board entry found for "${argText}".`, true);
+    }
+  }
+
+  // ==========================================
+  // 15. BROADCASTER-ONLY CONTROLS
   // ==========================================
   else if (cmd === '!startpomo' && isBroadcaster) {
-    const [wMin, bMin, cycles] = args.map((n) => parseInt(n, 10));
+    const [wMin, bMin] = args.map(n => parseInt(n, 10));
     if (!isNaN(wMin) && wMin > 0) streamPomo.workDuration = wMin * 60;
     if (!isNaN(bMin) && bMin > 0) streamPomo.breakDuration = bMin * 60;
-    if (!isNaN(cycles) && cycles > 0) streamPomo.totalCycles = cycles;
-
-    streamPomo.currentCycle = 1;
     streamPomo.mode = 'work';
     streamPomo.remainingSeconds = streamPomo.workDuration;
-    streamPomo.totalSeconds = streamPomo.workDuration;
     streamPomo.running = true;
     broadcastState();
-    client.say(
-      channel,
-      `🍅 Pomo 1 / ${streamPomo.totalCycles} Focus started! (${Math.round(streamPomo.workDuration / 60)}m)`
-    );
-  } else if (cmd === '!pausepomo' && isBroadcaster) {
+    say(channel, `🍅 Stream Focus started (${Math.round(streamPomo.workDuration / 60)}m work / ${Math.round(streamPomo.breakDuration / 60)}m break).`, true);
+  }
+
+  else if (cmd === '!pausepomo' && isBroadcaster) {
     streamPomo.running = !streamPomo.running;
     broadcastState();
-    client.say(channel, streamPomo.running ? `▶️ Stream Pomo resumed!` : `⏸️ Stream Pomo paused.`);
-  } else if ((cmd === '!stop' || cmd === '!stoppomo') && isBroadcaster) {
-    resetStreamPomo();
-    broadcastState();
-    client.say(channel, `🛑 Stream Pomo reset.`);
-  } else if (cmd === '!theme' && isBroadcaster && argText) {
-    const requestedTheme = argText.toLowerCase();
-    if (VALID_THEMES.includes(requestedTheme)) {
-      currentTheme = requestedTheme;
+    say(channel, streamPomo.running ? `▶️ Stream Focus resumed!` : `⏸️ Stream Focus paused.`, true);
+  }
+
+  else if (cmd === '!theme' && isBroadcaster) {
+    const requested = argText.toLowerCase();
+    if (VALID_THEMES.includes(requested)) {
+      settings.theme = requested;
       broadcastState();
-      client.say(channel, `🎨 SuperSourBot theme switched to: ${currentTheme}`);
+      say(channel, `🎨 Overlay theme switched to: ${requested}`, true);
     } else {
-      client.say(channel, `Available themes: ${VALID_THEMES.join(', ')}`);
+      say(channel, `Available themes: ${VALID_THEMES.join(', ')}`, true);
     }
+  }
+
+  else if ((cmd === '!hidetimer' || cmd === '!showtimer' || cmd === '!gaming') && isBroadcaster) {
+    if (cmd === '!hidetimer') settings.timerHidden = true;
+    else if (cmd === '!showtimer') settings.timerHidden = false;
+    else settings.timerHidden = !settings.timerHidden;
+    broadcastState();
+    say(
+      channel,
+      settings.timerHidden
+        ? `🎮 Gaming mode ON — Main timer hidden & background transparent.`
+        : `🍅 Co-working mode ON — Main timer visible.`,
+      true
+    );
+  }
+
+  else if (cmd === '!sound' && isBroadcaster) {
+    settings.soundEnabled = !settings.soundEnabled;
+    broadcastState();
+    say(channel, settings.soundEnabled ? `🔔 Overlay sound chimes ON.` : `🔇 Overlay sound chimes OFF.`, true);
+  }
+
+  else if (cmd === '!quietmode' && isBroadcaster) {
+    settings.quietMode = !settings.quietMode;
+    broadcastState();
+    say(
+      channel,
+      settings.quietMode
+        ? `🤫 Quiet mode ON (chat replies limited to !help, !backlog, warnings, and timer alerts).`
+        : `💬 Quiet mode OFF (full chat confirmations enabled).`,
+      true
+    );
+  }
+
+  else if (cmd === '!clearall' && isBroadcaster) {
+    for (const key of Object.keys(users)) {
+      delete users[key];
+    }
+    broadcastState();
+    say(channel, `🧹 Entire task board cleared for a fresh session!`, true);
   }
 });
 
 // ==========================================
-// MASTER 1-SECOND TIMER LOOP
+// MASTER 1-SECOND LOOP (TIMERS + AUTO-CLEANUP)
 // ==========================================
 setInterval(() => {
+  const now = Date.now();
   let stateChanged = false;
 
+  // 1. Stream-wide Pomodoro
   if (streamPomo.running) {
     streamPomo.remainingSeconds--;
     if (streamPomo.remainingSeconds <= 0) {
       if (streamPomo.mode === 'work') {
         streamPomo.mode = 'break';
         streamPomo.remainingSeconds = streamPomo.breakDuration;
-        streamPomo.totalSeconds = streamPomo.breakDuration;
         if (CHANNEL) {
-          client.say(
-            CHANNEL,
-            `🔔 Pomo ${streamPomo.currentCycle} / ${streamPomo.totalCycles} Focus complete! Starting ${Math.round(streamPomo.breakDuration / 60)}m Break.`
-          );
+          say(CHANNEL, `🔔 Stream work block complete! Take a ${Math.round(streamPomo.breakDuration / 60)}-minute break.`, true);
         }
       } else {
-        streamPomo.currentCycle =
-          streamPomo.currentCycle < streamPomo.totalCycles ? streamPomo.currentCycle + 1 : 1;
         streamPomo.mode = 'work';
         streamPomo.remainingSeconds = streamPomo.workDuration;
-        streamPomo.totalSeconds = streamPomo.workDuration;
         if (CHANNEL) {
-          client.say(
-            CHANNEL,
-            `🍅 Break is over! Starting Pomo ${streamPomo.currentCycle} / ${streamPomo.totalCycles} Focus.`
-          );
+          say(CHANNEL, `🍅 Break is over! Starting a ${Math.round(streamPomo.workDuration / 60)}-minute focus session.`, true);
         }
       }
+      emitSound('stream_switch');
       stateChanged = true;
     }
   }
 
+  // 2. Personal Timers, 10m Completed Fade, & 30m Idle Auto-Remove
   for (const [user, data] of Object.entries(users)) {
+    // Tick personal countdown
     if (data.pomoRemaining !== null && !data.pomoPaused) {
       data.pomoRemaining--;
       if (data.pomoRemaining <= 0) {
         data.pomoRemaining = null;
         data.pomoPaused = false;
+        data.lastActivity = now;
         stateChanged = true;
-        const currentTaskName = data.active ? data.active.text : 'Focus Session';
+        emitSound('user_timer');
+        const taskName = data.active ? data.active.text : 'Focus Session';
         if (CHANNEL) {
-          client.say(
+          say(
             CHANNEL,
-            `⏰ @${user}, your timer for "${currentTaskName}" finished! Type !done to complete it or !add_time <mins> to keep going.`
+            `⏰ @${user}, your timer for "${taskName}" has ended! Type !add_time <mins> to keep working, !done to finish & start your next task, or !skip to move it to your backlog.`,
+            true
           );
         }
       }
     }
+
+    // Auto-fade completed task lines after 10 minutes (keeps completedCount badge)
+    if (data.completed.length > 0) {
+      const before = data.completed.length;
+      data.completed = data.completed.filter(c => now - c.completedAt < COMPLETED_FADE_MS);
+      if (data.completed.length !== before) {
+        stateChanged = true;
+      }
+    }
+
+    // Auto-remove finished & idle users after 30 minutes
+    const isFinished = !data.active && data.backlog.length === 0 && data.pomoRemaining === null;
+    if (isFinished && now - data.lastActivity >= IDLE_REMOVE_MS) {
+      delete users[user];
+      stateChanged = true;
+    }
   }
 
-  io.emit('pomo_tick', { streamPomo, users, isStreamLive });
-  if (stateChanged) broadcastState();
+  // Lightweight tick payload so client updates timers without re-rendering DOM or interrupting scroll
+  const userTimers = {};
+  for (const [user, data] of Object.entries(users)) {
+    userTimers[user.toLowerCase()] = {
+      remaining: data.pomoRemaining,
+      paused: data.pomoPaused
+    };
+  }
+  io.emit('pomo_tick', { streamPomo, userTimers });
+
+  if (stateChanged) {
+    broadcastState();
+  }
 }, 1000);
 
+// Initial state on OBS Browser Source connect
 io.on('connection', (socket) => {
-  socket.emit('state_update', { users, streamPomo, currentTheme, isStreamLive });
+  socket.emit('state_update', { users, streamPomo, settings });
 });
 
+// Built-in Self-Ping every 10 minutes
 if (process.env.PUBLIC_URL) {
   setInterval(() => {
-    https
-      .get(`${process.env.PUBLIC_URL}/health`, (res) => {
-        console.log(`Keep-alive ping: ${res.statusCode}`);
-      })
-      .on('error', (err) => console.error('Keep-alive error:', err.message));
+    https.get(`${process.env.PUBLIC_URL}/health`, (res) => {
+      console.log(`Keep-alive ping: ${res.statusCode}`);
+    }).on('error', (err) => console.error('Keep-alive error:', err.message));
   }, 10 * 60 * 1000);
 }
 
 const PORT = process.env.PORT || 10000;
-server.listen(PORT, () => console.log(`SuperSourBot running on port ${PORT}`));
+server.listen(PORT, () => console.log(`Super_Sour_Bot running on port ${PORT}`));

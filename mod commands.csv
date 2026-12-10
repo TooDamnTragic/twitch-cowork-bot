@@ -1,0 +1,9 @@
+Command,Who Can Use,Action
+!startpomo [work] [break],Broadcaster,Starts the pinned stream timer (defaults to 25/5).
+!pausepomo,Broadcaster,Pauses or resumes the pinned stream timer.
+!hidetimer / !showtimer / !gaming,Broadcaster,Collapses the main timer and turns the app background transparent for gaming streams.
+!theme <name>,Broadcaster,"Switches fonts & styles: cozy, cyberpunk, minimal, minimal2 (ultra-clean transparent HUD), or retro."
+!sound,Broadcaster,Toggles subtle Web Audio chimes on/off for !done and timer completions.
+!quietmode,Broadcaster,"Silences routine chat replies while keeping !help, !backlog, limit warnings, and timer-end pings active."
+!clearall,Broadcaster,Wipes every user from the board before starting a new stream.
+!modclear @user,Mods & Broadcaster,Removes a single chatter's card from the overlay.

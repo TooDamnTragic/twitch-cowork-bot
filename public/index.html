@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Orbitron:wght@600;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Quicksand:wght@600;700&family=VT323&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Orbitron:wght@600;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Quicksand:wght@600;700&family=Space+Grotesk:wght@500;700&family=VT323&display=swap"
         rel="stylesheet">
 
     <style>
@@ -24,12 +24,13 @@
             --card-shadow: 0 12px 32px rgba(35, 18, 22, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
             --text-main: #ffffff;
             --text-soft: rgba(255, 255, 255, 0.85);
-            --text-muted: rgba(255, 255, 255, 0.62);
+            --text-muted: rgba(255, 255, 255, 0.68);
             --accent: #ffd6a5;
             --pill-bg: rgba(255, 255, 255, 0.26);
             --text-shadow: 0 1px 3px rgba(45, 22, 28, 0.35);
             --ring-track: rgba(255, 255, 255, 0.28);
             --ring-fill: #ffffff;
+            --highlight-bg: rgba(255, 214, 165, 0.36);
         }
 
         /* 2. COZY THEME */
@@ -49,6 +50,7 @@
             --text-shadow: none;
             --ring-track: rgba(255, 255, 255, 0.16);
             --ring-fill: #f4a261;
+            --highlight-bg: rgba(244, 162, 97, 0.30);
         }
 
         /* 3. CYBERPUNK THEME */
@@ -62,12 +64,13 @@
             --card-shadow: 0 0 18px rgba(0, 245, 212, 0.35);
             --text-main: #ffffff;
             --text-soft: #e0fbfc;
-            --text-muted: #ff007f;
+            --text-muted: #ff4da6;
             --accent: #00f5d4;
             --pill-bg: rgba(0, 245, 212, 0.2);
             --text-shadow: 0 0 8px rgba(0, 245, 212, 0.6);
             --ring-track: rgba(255, 0, 127, 0.25);
             --ring-fill: #00f5d4;
+            --highlight-bg: rgba(0, 245, 212, 0.26);
         }
 
         /* 4. MINIMAL DARK THEME */
@@ -87,9 +90,30 @@
             --text-shadow: none;
             --ring-track: rgba(255, 255, 255, 0.15);
             --ring-fill: #ffffff;
+            --highlight-bg: rgba(255, 255, 255, 0.20);
         }
 
-        /* 5. RETRO THEME */
+        /* 5. MINIMAL 2 THEME (Ultra-Clean Transparent HUD) */
+        body.theme-minimal2 {
+            --font-family: 'Space Grotesk', sans-serif;
+            --bg-card: rgba(0, 0, 0, 0.16);
+            --bg-card-strong: rgba(12, 12, 16, 0.52);
+            --backdrop: blur(6px);
+            --border-style: 1px solid rgba(255, 255, 255, 0.10);
+            --border-radius: 10px;
+            --card-shadow: none;
+            --text-main: #ffffff;
+            --text-soft: #e5e7eb;
+            --text-muted: #cbd5e1;
+            --accent: #a7f3d0;
+            --pill-bg: rgba(0, 0, 0, 0.45);
+            --text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+            --ring-track: rgba(255, 255, 255, 0.2);
+            --ring-fill: #a7f3d0;
+            --highlight-bg: rgba(167, 243, 208, 0.28);
+        }
+
+        /* 6. RETRO THEME */
         body.theme-retro {
             --font-family: 'VT323', monospace;
             --bg-card: rgba(0, 18, 10, 0.92);
@@ -106,6 +130,7 @@
             --text-shadow: 0 0 6px rgba(57, 255, 20, 0.5);
             --ring-track: rgba(57, 255, 20, 0.2);
             --ring-fill: #39ff14;
+            --highlight-bg: rgba(57, 255, 20, 0.26);
         }
 
         * {
@@ -126,7 +151,38 @@
         }
 
         /* =========================================================
-           1. TOP-LEFT MAIN TASK LIST PANEL (Matches Super Sweet Bot)
+           GAMING MODE: Hide main timer & make background transparent
+           ========================================================= */
+        body.gaming-mode .pomo-widget {
+            display: none !important;
+        }
+
+        body.gaming-mode .task-panel {
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border-color: transparent !important;
+            box-shadow: none !important;
+        }
+
+        body.gaming-mode .task-panel-header {
+            border-bottom-color: rgba(255, 255, 255, 0.16);
+        }
+
+        body.gaming-mode .task-panel-title,
+        body.gaming-mode .task-panel-counter,
+        body.gaming-mode .task-row,
+        body.gaming-mode .row-backlog-item {
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.95);
+        }
+
+        body.gaming-mode .user-timer-pill,
+        body.gaming-mode .project-pill {
+            background: rgba(0, 0, 0, 0.55);
+        }
+
+        /* =========================================================
+           1. TOP-LEFT MAIN TASK LIST PANEL
            ========================================================= */
         .task-panel {
             position: absolute;
@@ -143,7 +199,7 @@
             padding: 18px 22px 16px 22px;
             display: flex;
             flex-direction: column;
-            transition: all 0.35s ease;
+            transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
         }
 
         .task-panel-header {
@@ -185,7 +241,14 @@
         .task-scroll-track {
             display: flex;
             flex-direction: column;
+            will-change: transform;
+        }
+
+        .task-scroll-half {
+            display: flex;
+            flex-direction: column;
             gap: 9px;
+            padding-bottom: 9px;
         }
 
         .task-scroll-viewport.is-scrolling .task-scroll-track {
@@ -200,6 +263,38 @@
             100% {
                 transform: translateY(-50%);
             }
+        }
+
+        /* User group wrapper (for 5-second !backlog highlight & fade-out) */
+        .user-block {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 4px 8px;
+            margin: 0 -8px;
+            border-radius: 10px;
+            transition: background-color 1s ease, box-shadow 1s ease;
+        }
+
+        @keyframes backlogHighlightPulse {
+            0% {
+                background-color: var(--highlight-bg);
+                box-shadow: inset 4px 0 0 var(--accent), 0 0 14px var(--highlight-bg);
+            }
+
+            50% {
+                background-color: rgba(255, 255, 255, 0.14);
+                box-shadow: inset 4px 0 0 var(--accent);
+            }
+
+            100% {
+                background-color: var(--highlight-bg);
+                box-shadow: inset 4px 0 0 var(--accent), 0 0 14px var(--highlight-bg);
+            }
+        }
+
+        .user-block.highlight-active {
+            animation: backlogHighlightPulse 1.25s ease-in-out infinite;
         }
 
         .task-row {
@@ -253,6 +348,30 @@
             font-weight: 800;
         }
 
+        .project-pill {
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 1px 7px;
+            margin-right: 5px;
+            border-radius: 6px;
+            background: var(--pill-bg);
+            color: var(--accent);
+            vertical-align: middle;
+        }
+
+        .done-count-pill {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 1px 6px;
+            margin-left: 4px;
+            border-radius: 6px;
+            background: rgba(74, 222, 128, 0.22);
+            color: #bbf7d0;
+            vertical-align: middle;
+        }
+
         .row-task-text {
             font-weight: 600;
         }
@@ -266,6 +385,25 @@
 
         .task-row.is-done .row-username {
             opacity: 0.85;
+        }
+
+        /* Queued backlog items shown cleanly underneath active task */
+        .row-backlog-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding-left: 34px;
+            margin-top: -1px;
+        }
+
+        .row-backlog-item {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: var(--text-shadow);
         }
 
         /* Individual Timer Pill Badge (00:00 ❤️) */
@@ -294,8 +432,7 @@
         }
 
         /* =========================================================
-           2. BOTTOM-LEFT INTERACTIVE POP-UP CARDS ("My Tasks" & "Use the Task List")
-           Fades in when a viewer adds/completes/checks a task, then fades out!
+           2. BOTTOM-LEFT INTERACTIVE POP-UP DOCK (15s !help Guide)
            ========================================================= */
         .popup-dock {
             position: absolute;
@@ -328,14 +465,8 @@
             transform: translateY(0) scale(1);
         }
 
-        /* Left Help Card: "Use the Task List" */
         .help-card {
-            width: 265px;
-        }
-
-        /* Right Personal Card: "My Tasks" */
-        .mytasks-card {
-            width: 340px;
+            width: 310px;
         }
 
         .popup-title {
@@ -346,23 +477,12 @@
             color: var(--text-main);
         }
 
-        .popup-subtitle-badge {
-            font-size: 13px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: var(--accent);
-            text-align: center;
-            margin-top: -10px;
-            margin-bottom: 12px;
-        }
-
         .popup-section-label {
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 800;
-            color: var(--text-main);
+            color: var(--accent);
             margin-top: 10px;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .popup-section-label:first-of-type {
@@ -373,7 +493,7 @@
             font-size: 15px;
             font-weight: 600;
             color: var(--text-soft);
-            padding-left: 10px;
+            padding-left: 8px;
             line-height: 1.45;
         }
 
@@ -382,49 +502,8 @@
             color: var(--text-main);
         }
 
-        .active-task-highlight {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 18px;
-            font-weight: 800;
-            color: var(--text-main);
-            padding: 4px 6px;
-            margin-bottom: 8px;
-        }
-
-        .backlog-list {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-            padding-left: 6px;
-        }
-
-        .backlog-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .backlog-item.is-placeholder {
-            opacity: 0.45;
-            font-weight: 600;
-        }
-
-        .backlog-dot {
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.32);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            flex-shrink: 0;
-        }
-
         /* =========================================================
-           3. BOTTOM-RIGHT CIRCULAR POMODORO WIDGET (Matches Super Sweet Bot)
+           3. BOTTOM-RIGHT CIRCULAR POMODORO WIDGET (Pinned)
            ========================================================= */
         .pomo-widget {
             position: absolute;
@@ -539,41 +618,25 @@
         </div>
     </div>
 
-    <!-- 2. BOTTOM-LEFT INTERACTIVE FADE-IN/FADE-OUT POPUP CARDS -->
+    <!-- 2. BOTTOM-LEFT 15-SECOND !HELP POPUP CARD -->
     <div class="popup-dock">
-        <!-- Cheat-Sheet Card (Shown on !help or first task) -->
         <div class="popup-card help-card" id="help-popup-card">
             <div class="popup-title">Use the Task List</div>
 
             <div class="popup-section-label">Simple</div>
             <div class="help-cmd-line"><strong>!task</strong> Tidy up</div>
-            <div class="help-cmd-line"><strong>!done</strong></div>
+            <div class="help-cmd-line"><strong>!done</strong> / <strong>!skip</strong></div>
 
-            <div class="popup-section-label">Advanced</div>
-            <div class="help-cmd-line"><strong>!now</strong> Tidy up</div>
-            <div class="help-cmd-line"><strong>!later</strong> Prepare dinner</div>
-            <div class="help-cmd-line"><strong>!backlog</strong></div>
+            <div class="popup-section-label">Backlog &amp; Editing</div>
+            <div class="help-cmd-line"><strong>!now</strong> / <strong>!later</strong> / <strong>!soon</strong></div>
+            <div class="help-cmd-line"><strong>!backlog</strong> — View &amp; highlight</div>
+            <div class="help-cmd-line"><strong>!pick 2</strong> / <strong>!edit</strong> text</div>
+            <div class="help-cmd-line"><strong>!remove [#]</strong> / <strong>!clear [done]</strong></div>
 
-            <div class="popup-section-label">Your own timer</div>
-            <div class="help-cmd-line"><strong>!sour pomo</strong> 25</div>
-
-            <div class="popup-section-label">Help</div>
-            <div class="help-cmd-line"><strong>!help</strong></div>
-        </div>
-
-        <!-- Personal Viewer Card ("My Tasks" - Fades in when user interacts!) -->
-        <div class="popup-card mytasks-card" id="user-popup-card">
-            <div class="popup-title" id="popup-card-title">My Tasks</div>
-            <div class="popup-subtitle-badge" id="popup-card-user">@viewer • Task Added</div>
-
-            <div class="popup-section-label">Active Task</div>
-            <div class="active-task-highlight" id="popup-active-task">
-                <span>⚡</span>
-                <span>None</span>
+            <div class="popup-section-label">Your Own Timer</div>
+            <div class="help-cmd-line"><strong>!pomo 25</strong> (or <strong>!sour pomo 25</strong>)</div>
+            <div class="help-cmd-line"><strong>!add_time 10</strong> • <strong>!pause</strong> • <strong>!play</strong>
             </div>
-
-            <div class="popup-section-label">Tasks in Backlog</div>
-            <div class="backlog-list" id="popup-backlog-list"></div>
         </div>
     </div>
 
@@ -598,20 +661,72 @@
         const socket = io();
         let latestUsers = {};
         let lastSignature = '';
+        let soundEnabled = true;
 
         // Support optional ?widget=tasks | ?widget=popup | ?widget=pomo
         const params = new URLSearchParams(window.location.search);
         const widgetMode = params.get('widget');
-        if (widgetMode === 'tasks') document.body.classList.add('only-tasks');
-        if (widgetMode === 'popup') document.body.classList.add('only-popup');
-        if (widgetMode === 'pomo') document.body.classList.add('only-pomo');
 
-        const MAX_STATIC_ROWS = 13;
         const RING_CIRCUMFERENCE = 2 * Math.PI * 50; // 314.16
-
-        let userPopupTimeout = null;
         let helpPopupTimeout = null;
+        const highlightTimers = {};
+        const highlightedUsers = new Set();
 
+        // ==========================================
+        // SOFT WEB AUDIO API CHIMES
+        // ==========================================
+        let audioCtx = null;
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) audioCtx = new AudioContextClass();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => { });
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, startOffset, duration, volume = 0.08, type = 'sine') {
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const t0 = ctx.currentTime + startOffset;
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, t0);
+
+                gain.gain.setValueAtTime(0.0001, t0);
+                gain.gain.exponentialRampToValueAtTime(volume, t0 + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(t0);
+                osc.stop(t0 + duration + 0.02);
+            } catch (_) { }
+        }
+
+        function playSound(kind) {
+            if (!soundEnabled) return;
+            if (kind === 'done') {
+                playTone(523.25, 0, 0.22, 0.07, 'sine');
+                playTone(659.25, 0.10, 0.35, 0.08, 'sine');
+            } else if (kind === 'stream_switch') {
+                playTone(440.00, 0, 0.35, 0.07, 'triangle');
+                playTone(659.25, 0.14, 0.40, 0.07, 'triangle');
+                playTone(880.00, 0.28, 0.55, 0.08, 'sine');
+            } else if (kind === 'user_timer') {
+                playTone(783.99, 0, 0.18, 0.06, 'sine');
+                playTone(783.99, 0.18, 0.25, 0.06, 'sine');
+            }
+        }
+
+        // ==========================================
+        // HELPERS
+        // ==========================================
         function formatTime(sec) {
             const safeSec = Math.max(0, sec || 0);
             const m = Math.floor(safeSec / 60).toString().padStart(2, '0');
@@ -621,8 +736,18 @@
 
         function escapeHTML(str) {
             const div = document.createElement('div');
-            div.textContent = str;
+            div.textContent = String(str);
             return div.innerHTML;
+        }
+
+        function applySettings(settings) {
+            soundEnabled = settings.soundEnabled !== false;
+            const classes = [`theme-${settings.theme || 'glass'}`];
+            if (settings.timerHidden) classes.push('gaming-mode');
+            if (widgetMode === 'tasks') classes.push('only-tasks');
+            if (widgetMode === 'popup') classes.push('only-popup');
+            if (widgetMode === 'pomo') classes.push('only-pomo');
+            document.body.className = classes.join(' ');
         }
 
         // ==========================================
@@ -636,7 +761,7 @@
 
             cycleEl.textContent = `Pomo ${pomo.currentCycle || 1} / ${pomo.totalCycles || 4}`;
 
-            if (!pomo.running && pomo.remainingSeconds <= 0) {
+            if (!pomo.running && !pomo.startedOnce) {
                 clockEl.textContent = formatTime(pomo.workDuration || 1500);
                 modeEl.textContent = 'Ready';
                 ringEl.style.strokeDashoffset = 0;
@@ -654,58 +779,24 @@
         }
 
         // ==========================================
-        // TOP-LEFT TASK LIST RENDERER
+        // TOP-LEFT TASK LIST RENDERER (Broadcaster rotates with chatters)
         // ==========================================
         function renderTaskList(forceRebuild = false) {
-            const rows = [];
             let completedTotal = 0;
             let grandTotal = 0;
+            const visibleEntries = [];
 
-            // Sort users so broadcaster appears first, followed by active viewers
-            const sortedUsers = Object.entries(latestUsers).sort(([, a], [, b]) => {
-                if (a.isBroadcaster && !b.isBroadcaster) return -1;
-                if (!a.isBroadcaster && b.isBroadcaster) return 1;
-                return 0;
-            });
+            for (const [username, data] of Object.entries(latestUsers)) {
+                const doneCount = data.completedCount || 0;
+                const activeCount = data.active ? 1 : 0;
+                const backlogCount = (data.backlog || []).length;
 
-            for (const [username, data] of sortedUsers) {
-                // 1. Add user's completed tasks (checked off with ✓ and strikethrough)
-                if (data.completed && data.completed.length > 0) {
-                    for (const doneText of data.completed) {
-                        completedTotal++;
-                        grandTotal++;
-                        rows.push({
-                            username,
-                            text: doneText,
-                            done: true,
-                            hasTimer: false,
-                            pomoRemaining: null,
-                            pomoPaused: false
-                        });
-                    }
-                }
+                completedTotal += doneCount;
+                grandTotal += doneCount + activeCount + backlogCount;
 
-                // 2. Add user's active task (unless it's already counted in completed)
-                if (data.active) {
-                    if (data.active.done) {
-                        // Already added via data.completed above; attach timer badge to their last row if active
-                        const lastUserRow = [...rows].reverse().find((r) => r.username === username);
-                        if (lastUserRow && data.pomoRemaining !== null && data.pomoRemaining > 0) {
-                            lastUserRow.hasTimer = true;
-                            lastUserRow.pomoRemaining = data.pomoRemaining;
-                            lastUserRow.pomoPaused = data.pomoPaused;
-                        }
-                    } else {
-                        grandTotal++;
-                        rows.push({
-                            username,
-                            text: data.active.text,
-                            done: false,
-                            hasTimer: data.pomoRemaining !== null && data.pomoRemaining > 0,
-                            pomoRemaining: data.pomoRemaining,
-                            pomoPaused: data.pomoPaused
-                        });
-                    }
+                const hasRecentDone = data.completed && data.completed.length > 0;
+                if (data.active || hasRecentDone || backlogCount > 0) {
+                    visibleEntries.push([username, data]);
                 }
             }
 
@@ -713,17 +804,19 @@
 
             // Signature ignores ticking seconds so scroll animation never jumps
             const signature = JSON.stringify(
-                rows.map((r) => ({
-                    u: r.username,
-                    t: r.text,
-                    d: r.done,
-                    ht: r.hasTimer,
-                    p: r.pomoPaused
+                visibleEntries.map(([u, d]) => ({
+                    u,
+                    p: d.project || '',
+                    c: (d.completed || []).map(item => item.text),
+                    cc: d.completedCount || 0,
+                    a: d.active ? d.active.text : null,
+                    b: d.backlog || [],
+                    ht: d.pomoRemaining !== null && d.pomoRemaining > 0,
+                    ps: Boolean(d.pomoPaused)
                 }))
             );
 
             if (!forceRebuild && signature === lastSignature) {
-                updateUserTimersInPlace();
                 return;
             }
             lastSignature = signature;
@@ -731,151 +824,163 @@
             const viewportEl = document.getElementById('task-scroll-viewport');
             const trackEl = document.getElementById('task-scroll-track');
 
-            if (rows.length === 0) {
+            if (visibleEntries.length === 0) {
                 viewportEl.classList.remove('is-scrolling');
                 trackEl.innerHTML = `<div class="empty-hint">Type <strong>!task &lt;your task&gt;</strong> in chat to join!</div>`;
                 return;
             }
 
-            const rowsHTML = rows
-                .map((row) => {
-                    const checkIcon = row.done ? '✓' : '';
-                    const timerBadgeHTML = row.hasTimer
-                        ? `<span class="user-timer-pill" data-user-timer="${escapeHTML(row.username)}">${formatTime(row.pomoRemaining)} ${row.pomoPaused ? '⏸️' : '❤️'}</span>`
+            const blocksHTML = visibleEntries
+                .map(([username, data]) => {
+                    const userLower = username.toLowerCase();
+                    const isHighlighted = highlightedUsers.has(userLower) ? ' highlight-active' : '';
+                    const projectHTML = data.project
+                        ? `<span class="project-pill">${escapeHTML(data.project)}</span>`
+                        : '';
+                    const doneBadgeHTML = (data.completedCount || 0) > 0 && (!data.completed || data.completed.length === 0)
+                        ? `<span class="done-count-pill">✓ ${data.completedCount}</span>`
+                        : '';
+
+                    // 1. Recent completed tasks (fade away after 10 minutes)
+                    const doneRowsHTML = (data.completed || [])
+                        .map((item) => `
+                            <div class="task-row is-done">
+                                <div class="task-row-left">
+                                    <span class="check-slot">✓</span>
+                                    <div class="row-content">
+                                        <span class="row-username">${escapeHTML(username)}:</span>
+                                        <span class="row-task-text">${escapeHTML(item.text)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `)
+                        .join('');
+
+                    // 2. Active task row + personal timer pill
+                    let activeRowHTML = '';
+                    if (data.active) {
+                        const hasTimer = data.pomoRemaining !== null && data.pomoRemaining > 0;
+                        const timerBadgeHTML = hasTimer
+                            ? `<span class="user-timer-pill" data-user-timer="${escapeHTML(userLower)}">${formatTime(data.pomoRemaining)} ${data.pomoPaused ? '⏸️' : '❤️'}</span>`
+                            : '';
+
+                        activeRowHTML = `
+                            <div class="task-row">
+                                <div class="task-row-left">
+                                    <span class="check-slot"></span>
+                                    <div class="row-content">
+                                        ${projectHTML}
+                                        <span class="row-username">${escapeHTML(username)}:</span>
+                                        <span class="row-task-text">${escapeHTML(data.active.text)}</span>
+                                        ${doneBadgeHTML}
+                                    </div>
+                                </div>
+                                ${timerBadgeHTML}
+                            </div>
+                        `;
+                    }
+
+                    // 3. Numbered backlog queue underneath
+                    const backlogHTML = (data.backlog && data.backlog.length > 0)
+                        ? `<div class="row-backlog-list">` +
+                        data.backlog
+                            .map((task, idx) => `<div class="row-backlog-item">${idx + 1}. ${escapeHTML(task)}</div>`)
+                            .join('') +
+                        `</div>`
                         : '';
 
                     return `
-                        <div class="task-row ${row.done ? 'is-done' : ''}">
-                            <div class="task-row-left">
-                                <span class="check-slot">${checkIcon}</span>
-                                <div class="row-content">
-                                    <span class="row-username">${escapeHTML(row.username)}:</span>
-                                    <span class="row-task-text">${escapeHTML(row.text)}</span>
-                                </div>
-                            </div>
-                            ${timerBadgeHTML}
+                        <div class="user-block${isHighlighted}" data-username="${escapeHTML(userLower)}">
+                            ${doneRowsHTML}
+                            ${activeRowHTML}
+                            ${backlogHTML}
                         </div>
                     `;
                 })
                 .join('');
 
-            if (rows.length > MAX_STATIC_ROWS) {
-                trackEl.innerHTML = rowsHTML + rowsHTML;
-                const durationSec = Math.max(18, rows.length * 2.4);
+            // Render single half first to measure actual overflow height
+            viewportEl.classList.remove('is-scrolling');
+            trackEl.innerHTML = `<div class="task-scroll-half">${blocksHTML}</div>`;
+
+            const singleHeight = trackEl.scrollHeight;
+            const viewportHeight = viewportEl.clientHeight || 530;
+
+            if (singleHeight > viewportHeight + 4) {
+                trackEl.innerHTML = `
+                    <div class="task-scroll-half">${blocksHTML}</div>
+                    <div class="task-scroll-half" aria-hidden="true">${blocksHTML}</div>
+                `;
+                const durationSec = Math.max(16, Math.round(singleHeight / 28));
                 trackEl.style.setProperty('--scroll-duration', `${durationSec}s`);
                 viewportEl.classList.add('is-scrolling');
-            } else {
-                trackEl.innerHTML = rowsHTML;
-                viewportEl.classList.remove('is-scrolling');
-            }
-        }
-
-        function updateUserTimersInPlace() {
-            for (const [username, data] of Object.entries(latestUsers)) {
-                const pills = document.querySelectorAll(`[data-user-timer="${CSS.escape(username)}"]`);
-                const hasTimer = data.pomoRemaining !== null && data.pomoRemaining > 0;
-                pills.forEach((pill) => {
-                    if (hasTimer) {
-                        pill.textContent = `${formatTime(data.pomoRemaining)} ${data.pomoPaused ? '⏸️' : '❤️'}`;
-                    }
-                });
             }
         }
 
         // ==========================================
-        // ANIMATED FADE-IN / FADE-OUT POPUP CARDS
+        // 15-SECOND !HELP POPUP CARD
         // ==========================================
-        function showCardWithFade(cardEl, durationMs, timeoutRefSetter) {
+        function showHelpPopup() {
+            const cardEl = document.getElementById('help-popup-card');
             cardEl.style.display = 'block';
-            // Force browser reflow so CSS transition animates smoothly from opacity 0 -> 1
             void cardEl.offsetWidth;
             cardEl.classList.add('is-visible');
 
-            timeoutRefSetter(
+            if (helpPopupTimeout) clearTimeout(helpPopupTimeout);
+            helpPopupTimeout = setTimeout(() => {
+                cardEl.classList.remove('is-visible');
                 setTimeout(() => {
-                    cardEl.classList.remove('is-visible');
-                    setTimeout(() => {
-                        if (!cardEl.classList.contains('is-visible')) {
-                            cardEl.style.display = 'none';
-                        }
-                    }, 460);
-                }, durationMs)
-            );
+                    if (!cardEl.classList.contains('is-visible')) {
+                        cardEl.style.display = 'none';
+                    }
+                }, 460);
+            }, 15000);
         }
 
-        socket.on('user_popup', ({ username, actionLabel, active, backlog }) => {
-            const userCard = document.getElementById('user-popup-card');
-            const helpCard = document.getElementById('help-popup-card');
-
-            document.getElementById('popup-card-title').textContent = 'My Tasks';
-            document.getElementById('popup-card-user').textContent = `${username} • ${actionLabel}`;
-
-            const activeEl = document.getElementById('popup-active-task');
-            if (active && !active.done) {
-                activeEl.innerHTML = `<span>⚡</span><span>${escapeHTML(active.text)}</span>`;
-            } else if (active && active.done) {
-                activeEl.innerHTML = `<span>✓</span><span style="text-decoration:line-through;opacity:0.75;">${escapeHTML(active.text)}</span>`;
-            } else {
-                activeEl.innerHTML = `<span>✨</span><span style="opacity:0.65;">No active task</span>`;
-            }
-
-            // Build backlog slots (shows actual queued tasks + subtle "none" slots up to 6 rows)
-            const backlogListEl = document.getElementById('popup-backlog-list');
-            const items = backlog || [];
-            const totalSlots = Math.max(6, items.length);
-            let backlogHTML = '';
-
-            for (let i = 0; i < totalSlots; i++) {
-                if (i < items.length) {
-                    backlogHTML += `
-                        <div class="backlog-item">
-                            <span class="backlog-dot"></span>
-                            <span>${escapeHTML(items[i])}</span>
-                        </div>
-                    `;
-                } else {
-                    backlogHTML += `
-                        <div class="backlog-item is-placeholder">
-                            <span class="backlog-dot"></span>
-                            <span>none</span>
-                        </div>
-                    `;
-                }
-            }
-            backlogListEl.innerHTML = backlogHTML;
-
-            if (userPopupTimeout) clearTimeout(userPopupTimeout);
-            showCardWithFade(userCard, 7000, (t) => (userPopupTimeout = t));
-
-            // Also briefly show the "Use the Task List" guide beside it when someone adds/starts tasks
-            if (helpPopupTimeout) clearTimeout(helpPopupTimeout);
-            showCardWithFade(helpCard, 7000, (t) => (helpPopupTimeout = t));
-        });
-
-        socket.on('help_popup', () => {
-            const helpCard = document.getElementById('help-popup-card');
-            if (helpPopupTimeout) clearTimeout(helpPopupTimeout);
-            showCardWithFade(helpCard, 9000, (t) => (helpPopupTimeout = t));
-        });
-
         // ==========================================
-        // SOCKET STATE LISTENERS
+        // SOCKET LISTENERS
         // ==========================================
-        socket.on('state_update', ({ users, streamPomo, currentTheme }) => {
+        socket.on('state_update', ({ users, streamPomo, settings }) => {
             latestUsers = users;
-            document.body.className = `theme-${currentTheme || 'glass'}`;
-            if (widgetMode === 'tasks') document.body.classList.add('only-tasks');
-            if (widgetMode === 'popup') document.body.classList.add('only-popup');
-            if (widgetMode === 'pomo') document.body.classList.add('only-pomo');
-
-            updatePomoUI(streamPomo);
-            renderTaskList(true);
-        });
-
-        socket.on('pomo_tick', ({ streamPomo, users }) => {
-            latestUsers = users;
+            applySettings(settings || { theme: 'glass', timerHidden: false, soundEnabled: true });
             updatePomoUI(streamPomo);
             renderTaskList(false);
+        });
+
+        // Update clocks & user timer pills in place every second (zero scroll jitter)
+        socket.on('pomo_tick', ({ streamPomo, userTimers }) => {
+            updatePomoUI(streamPomo);
+            if (!userTimers) return;
+            for (const [userLower, info] of Object.entries(userTimers)) {
+                const pills = document.querySelectorAll(`[data-user-timer="${CSS.escape(userLower)}"]`);
+                pills.forEach((pill) => {
+                    if (info.remaining !== null && info.remaining > 0) {
+                        pill.textContent = `${formatTime(info.remaining)} ${info.paused ? '⏸️' : '❤️'}`;
+                    }
+                });
+            }
+        });
+
+        // 5-second highlight & smooth fade-out on !backlog / !queue
+        socket.on('highlight_user', (username) => {
+            const userLower = username.toLowerCase();
+            highlightedUsers.add(userLower);
+
+            const blocks = document.querySelectorAll(`.user-block[data-username="${CSS.escape(userLower)}"]`);
+            blocks.forEach((el) => el.classList.add('highlight-active'));
+
+            if (highlightTimers[userLower]) clearTimeout(highlightTimers[userLower]);
+            highlightTimers[userLower] = setTimeout(() => {
+                highlightedUsers.delete(userLower);
+                const activeBlocks = document.querySelectorAll(`.user-block[data-username="${CSS.escape(userLower)}"]`);
+                activeBlocks.forEach((el) => el.classList.remove('highlight-active'));
+            }, 5000);
+        });
+
+        socket.on('help_popup', showHelpPopup);
+
+        socket.on('play_sound', (kind) => {
+            playSound(kind);
         });
     </script>
 </body>
