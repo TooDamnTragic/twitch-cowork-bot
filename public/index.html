@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Orbitron:wght@600;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Quicksand:wght@600;700&family=Space+Grotesk:wght@500;700&family=VT323&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600&family=Nunito:wght@600;700;800;900&family=Orbitron:wght@600;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@500;700&family=VT323&display=swap"
         rel="stylesheet">
 
     <style>
@@ -25,32 +25,46 @@
             --text-main: #ffffff;
             --text-soft: rgba(255, 255, 255, 0.85);
             --text-muted: rgba(255, 255, 255, 0.68);
+            --divider-color: rgba(255, 255, 255, 0.22);
             --accent: #ffd6a5;
             --pill-bg: rgba(255, 255, 255, 0.26);
-            --text-shadow: 0 1px 3px rgba(45, 22, 28, 0.35);
+            --pill-border: rgba(255, 255, 255, 0.35);
+            --text-shadow: 0 1px 3px rgba(45, 22, 28, 0.45);
             --ring-track: rgba(255, 255, 255, 0.28);
             --ring-fill: #ffffff;
             --highlight-bg: rgba(255, 214, 165, 0.36);
+            /* Color-theory calibrated collab streamer colors */
+            --collab-1-color: #7dd3fc;
+            /* Sky Cyan (cool complement to warm peach) */
+            --collab-2-color: #86efac;
+            /* Soft Mint (triadic harmony) */
         }
 
-        /* 2. COZY THEME */
+        /* 2. COZY THEME (Warm Stationery Paper & Editorial Serif Ink) */
         body.theme-cozy {
-            --font-family: 'Quicksand', sans-serif;
-            --bg-card: rgba(43, 33, 27, 0.86);
-            --bg-card-strong: rgba(43, 33, 27, 0.94);
-            --backdrop: blur(12px);
-            --border-style: 1.5px solid rgba(244, 162, 97, 0.4);
-            --border-radius: 18px;
-            --card-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-            --text-main: #fefae0;
-            --text-soft: #faedcd;
-            --text-muted: #d4a373;
-            --accent: #f4a261;
-            --pill-bg: rgba(244, 162, 97, 0.22);
+            --font-family: 'Lora', Georgia, serif;
+            --bg-card: rgba(250, 241, 226, 0.94);
+            --bg-card-strong: rgba(253, 247, 237, 0.98);
+            --backdrop: blur(10px);
+            --border-style: 2px solid #d4b895;
+            --border-radius: 14px;
+            --card-shadow: 0 10px 28px rgba(59, 38, 24, 0.24), inset 0 0 0 4px rgba(212, 184, 149, 0.25);
+            --text-main: #3b2618;
+            --text-soft: #634430;
+            --text-muted: #8c6a52;
+            --divider-color: rgba(140, 106, 82, 0.28);
+            --accent: #c85a32;
+            --pill-bg: rgba(200, 90, 50, 0.14);
+            --pill-border: rgba(200, 90, 50, 0.32);
             --text-shadow: none;
-            --ring-track: rgba(255, 255, 255, 0.16);
-            --ring-fill: #f4a261;
-            --highlight-bg: rgba(244, 162, 97, 0.30);
+            --ring-track: rgba(140, 106, 82, 0.24);
+            --ring-fill: #c85a32;
+            --highlight-bg: rgba(200, 90, 50, 0.18);
+            /* Deep jewel/botanical inks with high contrast on warm cream paper */
+            --collab-1-color: #1b6b50;
+            /* Deep Forest Sage */
+            --collab-2-color: #5e3a8c;
+            /* Deep Plum Ink */
         }
 
         /* 3. CYBERPUNK THEME */
@@ -65,12 +79,19 @@
             --text-main: #ffffff;
             --text-soft: #e0fbfc;
             --text-muted: #ff4da6;
+            --divider-color: rgba(0, 245, 212, 0.25);
             --accent: #00f5d4;
             --pill-bg: rgba(0, 245, 212, 0.2);
+            --pill-border: rgba(0, 245, 212, 0.45);
             --text-shadow: 0 0 8px rgba(0, 245, 212, 0.6);
             --ring-track: rgba(255, 0, 127, 0.25);
             --ring-fill: #00f5d4;
             --highlight-bg: rgba(0, 245, 212, 0.26);
+            /* High-luminance neon split-complements on deep violet-black */
+            --collab-1-color: #ffe600;
+            /* Electric Laser Yellow */
+            --collab-2-color: #ff6ec7;
+            /* Neon Hyper-Pink */
         }
 
         /* 4. MINIMAL DARK THEME */
@@ -85,12 +106,19 @@
             --text-main: #f4f4f5;
             --text-soft: #d4d4d8;
             --text-muted: #a1a1aa;
+            --divider-color: rgba(255, 255, 255, 0.14);
             --accent: #ffffff;
             --pill-bg: rgba(255, 255, 255, 0.14);
+            --pill-border: rgba(255, 255, 255, 0.24);
             --text-shadow: none;
             --ring-track: rgba(255, 255, 255, 0.15);
             --ring-fill: #ffffff;
             --highlight-bg: rgba(255, 255, 255, 0.20);
+            /* Complementary cool/warm accents calibrated for dark neutral slate */
+            --collab-1-color: #60a5fa;
+            /* Crisp Cobalt Blue */
+            --collab-2-color: #fbbf24;
+            /* Warm Amber Gold */
         }
 
         /* 5. MINIMAL 2 THEME (Ultra-Clean Transparent HUD) */
@@ -105,15 +133,22 @@
             --text-main: #ffffff;
             --text-soft: #e5e7eb;
             --text-muted: #cbd5e1;
+            --divider-color: rgba(255, 255, 255, 0.16);
             --accent: #a7f3d0;
             --pill-bg: rgba(0, 0, 0, 0.45);
+            --pill-border: rgba(255, 255, 255, 0.25);
             --text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
             --ring-track: rgba(255, 255, 255, 0.2);
             --ring-fill: #a7f3d0;
             --highlight-bg: rgba(167, 243, 208, 0.28);
+            /* High-contrast pastels over arbitrary stream video */
+            --collab-1-color: #93c5fd;
+            /* Ice Periwinkle */
+            --collab-2-color: #fdba74;
+            /* Soft Apricot */
         }
 
-        /* 6. RETRO THEME */
+        /* 6. RETRO CRT THEME (Original Hacker Terminal) */
         body.theme-retro {
             --font-family: 'VT323', monospace;
             --bg-card: rgba(0, 18, 10, 0.92);
@@ -125,12 +160,50 @@
             --text-main: #e0ffe0;
             --text-soft: #b7f7b7;
             --text-muted: #7ae582;
+            --divider-color: rgba(57, 255, 20, 0.28);
             --accent: #39ff14;
             --pill-bg: rgba(57, 255, 20, 0.2);
+            --pill-border: rgba(57, 255, 20, 0.45);
             --text-shadow: 0 0 6px rgba(57, 255, 20, 0.5);
             --ring-track: rgba(57, 255, 20, 0.2);
             --ring-fill: #39ff14;
             --highlight-bg: rgba(57, 255, 20, 0.26);
+            /* Classic monochrome/CGA CRT phosphor companions */
+            --collab-1-color: #ffb703;
+            /* Amber CRT Phosphor */
+            --collab-2-color: #00f5d4;
+            /* EGA Cyan Phosphor */
+        }
+
+        /* 7. PIXEL COZY THEME (New Cottagecore 8-Bit Dialogue Box + Chunky Pixel Shadows) */
+        body.theme-pixelcozy {
+            --font-family: 'Silkscreen', 'VT323', monospace;
+            --bg-card: rgba(248, 234, 211, 0.96);
+            --bg-card-strong: rgba(252, 242, 225, 0.98);
+            --backdrop: none;
+            --border-style: 4px solid #4a2e1b;
+            --border-radius: 0px;
+            --card-shadow:
+                inset -4px -4px 0px #dfc49f,
+                inset 4px 4px 0px #fff9ef,
+                6px 6px 0px #4a2e1b,
+                10px 10px 0px rgba(74, 46, 27, 0.28);
+            --text-main: #3d2314;
+            --text-soft: #5e3a24;
+            --text-muted: #85583c;
+            --divider-color: rgba(74, 46, 27, 0.25);
+            --accent: #d94e67;
+            --pill-bg: #ebd3b0;
+            --pill-border: #4a2e1b;
+            --text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.75);
+            --ring-track: #d6ba94;
+            --ring-fill: #d94e67;
+            --highlight-bg: rgba(217, 78, 103, 0.22);
+            /* Cottagecore pixel palette inks on warm biscuit cream */
+            --collab-1-color: #216e43;
+            /* Meadow Leaf Green */
+            --collab-2-color: #285591;
+            /* Blueberry Sky Ink */
         }
 
         * {
@@ -148,6 +221,26 @@
             color: var(--text-main);
             overflow: hidden;
             position: relative;
+        }
+
+        body.theme-pixelcozy .task-row {
+            font-size: 16px;
+            letter-spacing: -0.3px;
+        }
+
+        body.theme-pixelcozy .row-backlog-item {
+            font-size: 13px;
+        }
+
+        body.theme-pixelcozy .user-timer-pill {
+            border-radius: 0px;
+            border: 2px solid var(--pill-border);
+            box-shadow: 2px 2px 0px #4a2e1b;
+            font-size: 13px;
+        }
+
+        body.theme-pixelcozy .pomo-widget {
+            border-radius: 0px;
         }
 
         /* =========================================================
@@ -173,12 +266,26 @@
         body.gaming-mode .task-panel-counter,
         body.gaming-mode .task-row,
         body.gaming-mode .row-backlog-item {
+            color: #ffffff;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.95);
+        }
+
+        body.gaming-mode .user-block.collab-slot-1 .row-username,
+        body.gaming-mode .user-block.collab-slot-1 .row-task-text,
+        body.gaming-mode .user-block.collab-slot-1 .check-slot {
+            color: #7dd3fc;
+        }
+
+        body.gaming-mode .user-block.collab-slot-2 .row-username,
+        body.gaming-mode .user-block.collab-slot-2 .row-task-text,
+        body.gaming-mode .user-block.collab-slot-2 .check-slot {
+            color: #86efac;
         }
 
         body.gaming-mode .user-timer-pill,
         body.gaming-mode .project-pill {
-            background: rgba(0, 0, 0, 0.55);
+            background: rgba(0, 0, 0, 0.58);
+            color: #ffffff;
         }
 
         /* =========================================================
@@ -208,7 +315,7 @@
             align-items: center;
             margin-bottom: 12px;
             padding-bottom: 8px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+            border-bottom: 1px solid var(--divider-color);
         }
 
         .task-panel-title {
@@ -265,7 +372,7 @@
             }
         }
 
-        /* User group wrapper (for 5-second !backlog highlight & fade-out) */
+        /* User group wrapper (for 5-second !backlog highlight & collab colors) */
         .user-block {
             display: flex;
             flex-direction: column;
@@ -274,6 +381,29 @@
             margin: 0 -8px;
             border-radius: 10px;
             transition: background-color 1s ease, box-shadow 1s ease;
+        }
+
+        /* Collaborating Streamer Color Slots (Theme-Calibrated) */
+        .user-block.collab-slot-1 .row-username,
+        .user-block.collab-slot-1 .row-task-text,
+        .user-block.collab-slot-1 .check-slot {
+            color: var(--collab-1-color);
+        }
+
+        .user-block.collab-slot-1 .row-backlog-item {
+            color: var(--collab-1-color);
+            opacity: 0.78;
+        }
+
+        .user-block.collab-slot-2 .row-username,
+        .user-block.collab-slot-2 .row-task-text,
+        .user-block.collab-slot-2 .check-slot {
+            color: var(--collab-2-color);
+        }
+
+        .user-block.collab-slot-2 .row-backlog-item {
+            color: var(--collab-2-color);
+            opacity: 0.78;
         }
 
         @keyframes backlogHighlightPulse {
@@ -368,15 +498,18 @@
             margin-left: 4px;
             border-radius: 6px;
             background: rgba(74, 222, 128, 0.22);
-            color: #bbf7d0;
+            color: #16a34a;
             vertical-align: middle;
+        }
+
+        body:not(.theme-cozy):not(.theme-pixelcozy) .done-count-pill {
+            color: #bbf7d0;
         }
 
         .row-task-text {
             font-weight: 600;
         }
 
-        /* Completed rows: checkmark + strikethrough on task text */
         .task-row.is-done .row-task-text {
             text-decoration: line-through;
             text-decoration-thickness: 2px;
@@ -387,7 +520,6 @@
             opacity: 0.85;
         }
 
-        /* Queued backlog items shown cleanly underneath active task */
         .row-backlog-list {
             display: flex;
             flex-direction: column;
@@ -415,7 +547,7 @@
             padding: 3px 12px;
             border-radius: 999px;
             background: var(--pill-bg);
-            border: 1px solid rgba(255, 255, 255, 0.35);
+            border: 1px solid var(--pill-border);
             font-size: 16px;
             font-weight: 800;
             font-variant-numeric: tabular-nums;
@@ -426,7 +558,7 @@
         .empty-hint {
             font-size: 17px;
             color: var(--text-soft);
-            opacity: 0.8;
+            opacity: 0.85;
             padding: 8px 4px;
             text-shadow: var(--text-shadow);
         }
@@ -466,7 +598,7 @@
         }
 
         .help-card {
-            width: 310px;
+            width: 330px;
         }
 
         .popup-title {
@@ -663,7 +795,6 @@
         let lastSignature = '';
         let soundEnabled = true;
 
-        // Support optional ?widget=tasks | ?widget=popup | ?widget=pomo
         const params = new URLSearchParams(window.location.search);
         const widgetMode = params.get('widget');
 
@@ -779,7 +910,7 @@
         }
 
         // ==========================================
-        // TOP-LEFT TASK LIST RENDERER (Broadcaster rotates with chatters)
+        // TOP-LEFT TASK LIST RENDERER
         // ==========================================
         function renderTaskList(forceRebuild = false) {
             let completedTotal = 0;
@@ -802,10 +933,10 @@
 
             document.getElementById('task-counter').textContent = `${completedTotal}/${grandTotal}`;
 
-            // Signature ignores ticking seconds so scroll animation never jumps
             const signature = JSON.stringify(
                 visibleEntries.map(([u, d]) => ({
                     u,
+                    s: d.channelSlot || 0,
                     p: d.project || '',
                     c: (d.completed || []).map(item => item.text),
                     cc: d.completedCount || 0,
@@ -834,6 +965,12 @@
                 .map(([username, data]) => {
                     const userLower = username.toLowerCase();
                     const isHighlighted = highlightedUsers.has(userLower) ? ' highlight-active' : '';
+                    const slotClass = data.channelSlot === 1
+                        ? ' collab-slot-1'
+                        : data.channelSlot === 2
+                            ? ' collab-slot-2'
+                            : '';
+
                     const projectHTML = data.project
                         ? `<span class="project-pill">${escapeHTML(data.project)}</span>`
                         : '';
@@ -841,7 +978,6 @@
                         ? `<span class="done-count-pill">✓ ${data.completedCount}</span>`
                         : '';
 
-                    // 1. Recent completed tasks (fade away after 10 minutes)
                     const doneRowsHTML = (data.completed || [])
                         .map((item) => `
                             <div class="task-row is-done">
@@ -856,7 +992,6 @@
                         `)
                         .join('');
 
-                    // 2. Active task row + personal timer pill
                     let activeRowHTML = '';
                     if (data.active) {
                         const hasTimer = data.pomoRemaining !== null && data.pomoRemaining > 0;
@@ -880,7 +1015,6 @@
                         `;
                     }
 
-                    // 3. Numbered backlog queue underneath
                     const backlogHTML = (data.backlog && data.backlog.length > 0)
                         ? `<div class="row-backlog-list">` +
                         data.backlog
@@ -890,7 +1024,7 @@
                         : '';
 
                     return `
-                        <div class="user-block${isHighlighted}" data-username="${escapeHTML(userLower)}">
+                        <div class="user-block${slotClass}${isHighlighted}" data-username="${escapeHTML(userLower)}">
                             ${doneRowsHTML}
                             ${activeRowHTML}
                             ${backlogHTML}
@@ -899,7 +1033,6 @@
                 })
                 .join('');
 
-            // Render single half first to measure actual overflow height
             viewportEl.classList.remove('is-scrolling');
             trackEl.innerHTML = `<div class="task-scroll-half">${blocksHTML}</div>`;
 
@@ -947,7 +1080,6 @@
             renderTaskList(false);
         });
 
-        // Update clocks & user timer pills in place every second (zero scroll jitter)
         socket.on('pomo_tick', ({ streamPomo, userTimers }) => {
             updatePomoUI(streamPomo);
             if (!userTimers) return;
@@ -961,7 +1093,6 @@
             }
         });
 
-        // 5-second highlight & smooth fade-out on !backlog / !queue
         socket.on('highlight_user', (username) => {
             const userLower = username.toLowerCase();
             highlightedUsers.add(userLower);
